@@ -1,8 +1,9 @@
 # Family Feud for the Web — Build Plan
 
 A browser game for running a Family Feud night: one person hosts from a laptop
-and the audience watches the board on a TV or projector. No server and no
-accounts. The app is fully static and works in any modern browser.
+and the audience watches the board on a TV or projector. No accounts. A small
+relay server connects displays on other devices; the game itself runs in the
+host's browser.
 
 This file is the contract for everyone building the game. Read §1–§8 for the
 design, then your work package in §9. Shared contracts live in code:
@@ -27,15 +28,16 @@ typechecks today. Implement behind those signatures. Don't rename exports.
   and buzzer, double and triple rounds, steals, and Fast Money with a timer.
 - **The host needs no rulebook**: the host screen always says what to do next
   and offers only the buttons that make sense right now.
-- **Two windows, one browser**: the *host window* holds the answers and the
-  controls. The *board window* is dragged to the TV. One-screen setups get a
+- **Host and display are separate**: the *host* holds the answers and the
+  controls. A *display* is any device that enters the host's 4-letter code, or
+  a board window dragged to a plugged-in TV. One-screen setups get a
   presentation mode instead.
 - **Forgiving**: undo every action, adjust scores by hand, and a refresh never
   loses the game.
 - **Customizable**: built-in question packs, plus an editor with JSON
   import and export.
 
-Out of scope for v1: a phone as the remote (it needs a relay server), online
+Out of scope for v1: a phone as a second remote, online
 multiplayer, buzzer hardware, and recorded TV audio (all sounds are
 synthesized).
 
@@ -83,15 +85,17 @@ works from any path.
 | `#/` | **SetupScreen**: new game, resume, how-to | host | yes (HostGameProvider) |
 | `#/host` | **HostScreen**: control panel | host | yes |
 | `#/editor` | **EditorScreen**: question packs | host | yes (unused) |
-| `#/board` | **BoardScreen**: audience display | board (popup / TV) | **no**, mirror only |
+| `#/board` | **BoardScreen**: asks for the host's code | board (TV) | no |
+| `#/board?code=<code>` | Audience display for that host | board (popup / TV) | **no**, mirror only |
 | `#/board?demo=<kind>` | Board fed by `demoState(kind)`, no sync | any | no |
 
 `App.tsx` mounts `HostGameProvider` only for non-board routes. The board
 window must never instantiate host logic.
 
-Typical setup: open the app on a laptop, start a game, and click "Open board
-window". Drag the popup to the TV and click it once to enable sound and go
-full screen. The host keeps the laptop screen. With only one screen, press
+Typical setup: open the app on a laptop and start a game. On the TV, open the
+same address and enter the code from the host's top bar. If the TV is plugged
+into the laptop, click "Board window" instead, drag the popup to the TV and
+click it once to enable sound and go full screen. With only one screen, press
 **P** for presentation mode, which turns the host window into the board while
 the keyboard shortcuts keep working.
 
@@ -112,8 +116,9 @@ See `src/game/types.ts` for the full types. Key points:
 - Views react to fx **only when `fx.id` changes after mount**, so reloads
   never replay sounds.
 - The countdown is wall-clock: `remaining = remainingMs - (now - startedAt)`
-  (see `timerRemaining`). Both windows run on the same machine, so their
-  clocks agree.
+  (see `timerRemaining`). A display's clock can differ from the host's, so
+  displays shift `startedAt` by the difference when a state arrives
+  (`shiftClock`).
 
 ## 5. Actions (engine contract)
 
@@ -169,19 +174,43 @@ Abbreviations: `R` = `state.round`, `ctl` = `R.control`, `other(t)` =
 
 ## 6. Sync, persistence, undo
 
-**Transport** (`src/sync/channel.ts`): a `BroadcastChannel('family-feud')`.
+**Session** (`src/sync/session.ts`): `localStorage['ff.session.v1']` holds the
+host's `{code, key}`. It's created with the first game and kept across
+refreshes and new games. `newCode()` replaces it, which drops every display.
+The key is secret and proves ownership of the code to the relay.
 
-- host → all: `{type:'state', state}`, sent after every state change
-  (including `null` after `clearGame`).
-- board → host: `{type:'board-hello'}` on mount (the host replies with the
-  state), `{type:'board-ping'}` every 2 s, and `{type:'board-bye'}` on
-  `pagehide`.
-- The transport is isolated behind `openChannel()`, so a WebSocket relay (for
-  a phone remote) can replace it later without touching the UI.
+**Transport** (`src/sync/channel.ts`): `openChannel({code, hostKey?, …})` sends
+every message two ways at once. The relay reaches other devices.
+`BroadcastChannel('family-feud:<code>')` reaches a board window in the same
+browser, even without a relay. A board that hears the host directly ignores
+relayed states, which could arrive late and roll it back.
+
+- host → boards: `{type:'state', state, sentAt}`, sent after every state change
+  (including `null` after `clearGame`) and after every relay reconnect. `state`
+  goes through `toBoardState()` first, which blanks everything the audience
+  hasn't seen. **Never post a raw `GameState`.**
+- board → host: `{type:'board-hello', board}` on mount and whenever the host
+  comes online (the host replies with the state), `board-ping` every 2 s, and
+  `board-bye` on `pagehide`. `board` is a random id per display.
+
+**Relay** (`server/relay.ts`, messages in `server/protocol.ts`): a WebSocket at
+`relay`, relative to the page. It runs in `server/index.ts` in production and
+as a Vite plugin in dev and preview.
+
+- The first message joins a room: `{type:'join', role, code, key?}`. After that
+  the relay forwards host messages to boards and board messages to hosts, and
+  nothing else. It never stores or parses game state.
+- The first host's key owns the code while anyone is in the room. A host with
+  another key gets `relay-code-taken` and picks a new code.
+- Boards get `relay-host` with `online` on join and whenever the host comes or
+  goes. Everyone gets a `relay-beat` every 10 s. Clients reconnect after 25 s
+  of silence, and the relay drops clients that stop answering pings.
+- Phones freeze hidden pages, so when a page becomes visible again it
+  reconnects at once if the connection is down or has been quiet for 15 s.
 
 **Persistence** (`src/data/gameStorage.ts`): `localStorage['ff.game.v1']`
 holds the latest state. It's written by the host after every change and read
-on host and board startup. Wrong `version`, bad JSON or blocked storage all
+on host startup. Wrong `version`, bad JSON or blocked storage all
 return `null` and never throw. Custom packs live in
 `localStorage['ff.packs.v1']` (package E).
 
@@ -203,12 +232,13 @@ return `null` and never throw. Custom packs live in
   monotonic.
 - `newGame(s)` replaces the state and clears history. `clearGame()` sets the
   state to null, clears storage and broadcasts null.
-- `boardConnected` is true while the last ping is under 5 s old (re-check on a
-  1 s interval). `board-bye` sets it to false.
+- `displays` counts boards whose last ping is under 5 s old (re-check on a 1 s
+  interval). `board-bye` removes one.
+- `relayOnline` is true while the relay confirms the code is ours.
 
-**Board hook** (`useBoardGame`): starts from `loadSavedGame()` and then
-applies channel `state` messages (setting `hostSeen=true`). As a fallback, it
-also listens to `window` `storage` events for `ff.game.v1`.
+**Board hook** (`useBoardGame(code)`): starts empty and applies channel `state`
+messages. `link` is `live`, `no-host` or `connecting`. If the connection drops,
+the last state stays on screen until the host is back.
 
 ## 7. Audio and effects
 
@@ -231,11 +261,12 @@ a master gain and compressor.
 **Who plays sound.**
 
 - The board window always plays sound when `state.soundOn` is true.
-- The host plays only when `soundOn && !boardConnected`, which covers
+- The host plays only when `soundOn && displays === 0`, which covers
   single-screen and presentation mode without doubling the sound.
 - Use `useFxPlayer(fx, enabled)` in both screens.
 - Browsers need a user gesture before audio plays, so the board shows a
-  "Click to start" overlay on first load that calls `unlockAudio()`. The host
+  "Click to start" overlay on first load that calls `unlockAudio()`. Typing the
+  code on the display counts as that gesture, so the overlay is skipped. The host
   calls `unlockAudio()` on its first click or keydown.
 
 **Visual effects.** These live in the `Board` component. When `fx.id`
@@ -313,10 +344,11 @@ This is a dense, calm control room. It's laptop-first (≥1280 px) and must
 still work at 1024 px.
 
 - **Top bar.** Small logo, then "Round 2 of 4 · Double" (or "Round 5 · first
-  to 300"), then a board status badge ("Board connected" in green, or "No
-  board — sound plays here"). The buttons are Open board window (B),
+  to 300"), the TV code (grey and marked "offline" without the relay), then a
+  board status badge ("Board connected" or "2 boards connected" in green, or
+  "No board — sound plays here"). The buttons are Board window (B),
   Presentation (P), Undo (⌘/Ctrl+Z), Sound on/off (M), and a menu with New
-  game and Question packs.
+  game, Question packs and New TV code.
 - **"Next step" callout.** A phase-aware sentence plus the primary button.
   The copy is in §8.2.1.
 - **Question card.** The prompt, a Show/Hide on board toggle (Q), and a Swap
@@ -360,11 +392,28 @@ still work at 1024 px.
 - **Presentation mode (P).** A full-window `<Board>` overlay. Shortcuts stay
   active, Esc or P exits, and a tiny corner hint shows "P to exit".
 - **Open board window.**
-  `window.open(routeUrl('board'), 'ff-board', 'popup,width=1280,height=720')`.
-- **Audio.** `useFxPlayer(state.fx, state.soundOn && !boardConnected)`, and
+  `window.open(routeUrl('board', { code }), 'ff-board', 'popup,width=1280,height=720')`.
+- **Audio.** `useFxPlayer(state.fx, state.soundOn && displays === 0)`, and
   `unlockAudio()` on the first pointerdown or keydown.
-- **No game.** If `state` is null on `#/host`, show "No game in progress" with
-  a link to setup.
+- **No game.** If `state` is null on `#/host`, redirect to setup.
+- **Scroll.** A new round or screen scrolls to the top, where the next step and
+  the question are.
+- **Screen lock.** `useWakeLock()` keeps the screen on for the host and for
+  displays. Browsers only allow it over https.
+
+**Phones (900 px and narrower).** One column: next step, question, answers, team
+cards, then the preview.
+
+- Strike, the strike count and the bank sit in a dock fixed to the bottom.
+- In Fast Money the clock, player switch and Duplicate stay at the top instead.
+- Touch devices (`pointer: coarse`) hide shortcut hints with `.ui-hide-touch`
+  and get targets of at least 36 px. Copy must make sense without a keyboard.
+
+**Installed app** (`public/manifest.webmanifest`, `public/sw.js`,
+`src/pwa.ts`). It opens on `#/host`, so a phone that closed it mid-game returns
+to the game. The service worker always loads pages from the network first, and
+uses its saved copy only when the server can't be reached. It isn't registered
+in dev.
 
 **Keyboard shortcuts.** These are ignored while typing in an input, textarea
 or select, except Esc.
@@ -504,8 +553,8 @@ the UI packages render from `demoState()`.
 
 ## 11. Future work
 
-- A phone remote: a WebSocket relay that implements `openChannel`, with a
-  room code.
+- A phone remote: a second host role on the relay that sends actions instead of
+  receiving state.
 - Buzzer mode: team keys on a keyboard, with a lockout.
 - Survey-your-friends mode, to collect answers through a form and build packs
   from them.

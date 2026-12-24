@@ -4,6 +4,8 @@
 !index.html
 !tsconfig.json
 !vite.config.ts
+!public/**
+!server/**/*.ts
 !src/**/*.ts
 !src/**/*.tsx
 !src/**/*.css

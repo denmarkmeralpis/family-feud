@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { unlockAudio } from '../audio/sfx';
 import { HeroLogo } from '../components/setup/HeroLogo';
 import { HowToHost } from '../components/setup/HowToHost';
+import { InstallApp } from '../components/setup/InstallApp';
+import { JoinForm } from '../components/setup/JoinForm';
 import { ResumeCard } from '../components/setup/ResumeCard';
 import {
   DEFAULT_PREFS,
@@ -144,6 +146,16 @@ export function SetupScreen() {
       </header>
 
       <main className="setup-content">
+        <section className="ui-card setup-tv" aria-labelledby="setup-tv-title">
+          <div>
+            <h2 id="setup-tv-title" className="setup-tv__title">
+              Is this the TV?
+            </h2>
+            <p className="ui-muted setup-tv__text">Enter the host’s code and this device shows the game board.</p>
+          </div>
+          <JoinForm />
+        </section>
+
         {state && (
           <ResumeCard state={state} onResume={() => navigate('host')} onDiscard={clearGame} />
         )}
@@ -377,6 +389,7 @@ export function SetupScreen() {
               <a className="ui-btn setup-links__btn" href={editPacksLink(pack?.builtIn ? undefined : pack?.id)}>
                 Edit question packs
               </a>
+              <InstallApp />
             </nav>
           </aside>
         </div>

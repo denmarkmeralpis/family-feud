@@ -23,9 +23,10 @@ export function NextStepCallout({ step, onRun }: NextStepCalloutProps) {
         <span className="host-step-tag">Next · {TONE_LABEL[step.tone]}</span>
         <p className="host-step-text">{step.text}</p>
         {step.sub && <p className="host-step-sub">{step.sub}</p>}
+        {step.keys && <p className="host-step-sub ui-hide-touch">{step.keys}</p>}
       </div>
       {buttons.length === 0 && (step.tone === 'play' || step.tone === 'steal') && (
-        <div className="host-step-keys" aria-hidden="true">
+        <div className="host-step-keys ui-hide-touch" aria-hidden="true">
           <span>
             <kbd className="ui-kbd">1</kbd>–<kbd className="ui-kbd">8</kbd> reveal
           </span>

@@ -90,9 +90,11 @@ export function FastMoneyPanel({ state, fm, dispatch, onTimer }: FastMoneyPanelP
               type="button"
               className={`host-seg-btn${player === p ? ' is-active' : ''}${p === 1 && player === 0 && p1Done ? ' is-next' : ''}`}
               aria-pressed={player === p}
+              aria-label={`Player ${p + 1}`}
               onClick={() => player !== p && dispatch({ type: 'FM_SET_PLAYER', player: p })}
             >
-              Player {p + 1}
+              P<span className="ui-hide-touch">layer </span>
+              {p + 1}
             </button>
           ))}
         </div>
@@ -108,7 +110,10 @@ export function FastMoneyPanel({ state, fm, dispatch, onTimer }: FastMoneyPanelP
             title="Player 1's column on the board"
           >
             {fm.hideFirst ? <EyeIcon /> : <EyeOffIcon />}
-            {fm.hideFirst ? 'Show P1 answers' : 'Hide P1 answers'}
+            <span>
+              {fm.hideFirst ? 'Show P1' : 'Hide P1'}
+              <span className="ui-hide-touch"> answers</span>
+            </span>
           </button>
         </div>
       </div>

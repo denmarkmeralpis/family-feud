@@ -1,60 +1,65 @@
 // OWNER: infra agent (PLAN.md §9, package F).
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { GAME_STORAGE_KEY, loadSavedGame } from '../data/gameStorage';
+import { useEffect, useMemo, useState } from 'react';
 import type { GameState } from '../game/types';
-import { openChannel } from './channel';
+import { shiftClock } from './boardState';
+import { openChannel, type RelayLink } from './channel';
 
 export interface BoardGame {
   state: GameState | null;
-  /** True once a host window has sent state over the channel. */
-  hostSeen: boolean;
+  /** 'no-host': the relay works, but nobody is hosting with this code right now. */
+  link: 'connecting' | 'no-host' | 'live';
 }
 
 const PING_INTERVAL_MS = 2000;
 
-/** Read-only mirror of the host's state for the audience window. Semantics: PLAN.md §6. */
-export function useBoardGame(): BoardGame {
-  const [state, setState] = useState<GameState | null>(loadSavedGame);
-  const [hostSeen, setHostSeen] = useState(false);
-  const channelLive = useRef(false);
+/** Read-only mirror of the host's state for a display. Mount one per code. Semantics: PLAN.md §6. */
+export function useBoardGame(code: string): BoardGame {
+  const [state, setState] = useState<GameState | null>(null);
+  const [relay, setRelay] = useState<RelayLink>('connecting');
+  const [heardDirectly, setHeardDirectly] = useState(false);
 
   useEffect(() => {
-    const channel = openChannel((message) => {
-      if (message.type !== 'state') return;
-      channelLive.current = true;
-      setState(message.state);
-      setHostSeen(true);
-      // Lets a freshly (re)loaded host learn about this board right away.
-      channel.post({ type: 'board-ping' });
+    // Not randomUUID: browsers hide it on plain http.
+    const board = Math.random().toString(36).slice(2);
+    const channel = openChannel({
+      code,
+      onMessage(message, direct) {
+        if (message.type !== 'state') return;
+        setState(message.state && shiftClock(message.state, Date.now() - message.sentAt));
+        if (direct) setHeardDirectly(true);
+        // Lets a freshly (re)loaded host learn about this board right away.
+        channel.post({ type: 'board-ping', board });
+      },
+      onLink(link) {
+        setRelay(link);
+        if (link === 'host-online') hello();
+      },
     });
-    const hello = () => channel.post({ type: 'board-hello' });
-    const bye = () => channel.post({ type: 'board-bye' });
+    const hello = () => channel.post({ type: 'board-hello', board });
+    const bye = () => channel.post({ type: 'board-bye', board });
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) hello();
     };
-    // Fallback for browsers without BroadcastChannel. Once the channel works it
-    // is authoritative, so a late storage event can't roll the board back.
-    const onStorage = (event: StorageEvent) => {
-      if (channelLive.current) return;
-      if (event.key !== null && event.key !== GAME_STORAGE_KEY) return;
-      setState(loadSavedGame());
-      if (event.key !== null) setHostSeen(true);
-    };
 
     hello();
-    const ping = setInterval(() => channel.post({ type: 'board-ping' }), PING_INTERVAL_MS);
+    const ping = setInterval(() => channel.post({ type: 'board-ping', board }), PING_INTERVAL_MS);
     window.addEventListener('pagehide', bye);
     window.addEventListener('pageshow', onPageShow);
-    window.addEventListener('storage', onStorage);
     return () => {
       clearInterval(ping);
       window.removeEventListener('pagehide', bye);
       window.removeEventListener('pageshow', onPageShow);
-      window.removeEventListener('storage', onStorage);
       bye();
       channel.close();
     };
-  }, []);
+  }, [code]);
 
-  return useMemo(() => ({ state, hostSeen }), [state, hostSeen]);
+  // With no relay, a board window in the host's browser still hears it directly.
+  const link =
+    relay === 'host-online' || (relay === 'connecting' && heardDirectly)
+      ? 'live'
+      : relay === 'host-offline'
+        ? 'no-host'
+        : 'connecting';
+  return useMemo(() => ({ state, link }), [state, link]);
 }
