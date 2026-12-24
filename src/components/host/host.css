@@ -106,6 +106,43 @@
   text-overflow: ellipsis;
 }
 
+.host-code {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--ff-gold-600);
+  border-radius: var(--ff-radius-sm);
+  background: rgba(255, 201, 51, 0.1);
+}
+.host-code__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ff-gold-300);
+}
+.host-code__value {
+  padding: 1px 4px 1px 9px;
+  border-radius: 5px;
+  background: var(--ff-gold-400);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--ff-navy-950);
+  user-select: all;
+}
+.host-code.is-offline {
+  border-color: var(--ff-border-strong);
+  background: none;
+}
+.host-code.is-offline .host-code__label {
+  color: var(--ff-text-muted);
+}
+.host-code.is-offline .host-code__value {
+  background: var(--ff-surface-3);
+  color: var(--ff-text-muted);
+}
+
 .ui-badge.host-board-badge {
   flex-shrink: 0;
   text-transform: none;
@@ -742,10 +779,17 @@
 .host-checklist li.is-done {
   color: var(--ff-text-muted);
 }
-.host-checklist li.is-done b::after {
+.host-checklist li.is-done > b:first-child::after {
   content: ' ✓ connected';
   font-weight: 700;
   color: #86efac;
+}
+.host-address {
+  overflow-wrap: anywhere;
+}
+.host-code-inline {
+  letter-spacing: 0.12em;
+  color: var(--ff-gold-300);
 }
 .host-facts {
   display: grid;

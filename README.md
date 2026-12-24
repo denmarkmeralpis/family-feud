@@ -1,8 +1,8 @@
 # Family Feud for the Web
 
 Run a Family Feud night from your browser. One person hosts from a laptop and
-the audience watches a game-show board on a TV or projector. It's a static
-site: no server, no accounts.
+the audience watches a game-show board on a TV or projector. The TV can be a
+separate device: it follows your game with a 4-letter code. No accounts.
 
 - Flipping answer tiles, the bank, strikes and steals, and double and triple
   rounds
@@ -27,7 +27,7 @@ You need Node.js, a terminal and a browser.
 
 ### 1. Install Node.js
 
-Use Node 24, or 22.12 or newer in the 22 line. Node 26 and up also works.
+Use Node 24, or 22.18 or newer in the 22 line. Node 26 and up also works.
 Check what you have:
 
 ```bash
@@ -65,27 +65,23 @@ updates when you save a file.
 
 [Hosting a game](#hosting-a-game) covers the rest.
 
-### Opening it on a phone or tablet
+### Using a TV or another device
 
 With the device on the same Wi-Fi as your computer:
 
 ```bash
 npm run build
-npm run preview -- --host
+npm start
 ```
 
-Open the `Network` address it prints in the device's browser. Run
-`npm run build` again after changing code, because the preview doesn't reload
-by itself.
+It prints the addresses it runs at. Open one that isn't `localhost` in the
+other device's browser, then [connect it with the code](#hosting-a-game). Run
+`npm run build` again after changing code. Set `PORT` to use a port other than
+8080.
 
-- **Don't use `npm run dev -- --host` or a tunnel to the dev server.** The
-  Vite version in `package-lock.json` (8.3.5) has a
-  [critical flaw](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) that lets
-  others run code on your computer when the dev server is reachable from the
-  network. Plain `npm run dev` is only reachable from your own computer.
-- **A phone or tablet can't act as the board for your computer.** The host and
-  board windows sync only inside one browser on one computer. Another device
-  runs its own separate game.
+**Don't share the dev server** (`npm run dev -- --host`, or a tunnel to it). It
+serves your source files and isn't built to face a network. Point tunnels at
+`npm start` instead.
 
 ### If something goes wrong
 
@@ -97,16 +93,28 @@ by itself.
 | The page won't load at port 5173 | The port was busy, so Vite picked another one. Use the address in the terminal. |
 | Saved game or custom packs are missing | They're stored per browser and per address, port included. Go back to the browser and address you used before. |
 | The board window doesn't open | Allow pop-ups for the page, then press **B** again. |
-| The board doesn't follow the host | Open both in the same browser and at the same address. |
+| The TV says "No host is using this code" | Compare it with the code at the top of the host screen. Both devices must use the same server. |
+| The host screen says "TV code · offline" | The page can't reach the relay. Check that the server is running and that any proxy in front of it allows WebSockets. |
+| The TV can't open the page | Use the computer's network address, not `localhost`, and check that a firewall isn't blocking the port. |
 
 ## Hosting a game
 
-**With two screens** (laptop and TV or projector, set as an extended display):
+Open the app, name the teams, pick a length and a question pack, then press
+**Start game**. Then connect the board:
 
-1. Open the app, name the teams, pick a length and a question pack, then press **Start game**.
-2. On the host screen, click **Open board window** (or press **B**). Drag the
-   popup to the TV, then click it once to enable sound and go fullscreen.
-3. Run the game from the laptop. The board mirrors every action instantly.
+**TV with its own browser** (smart TV, or another computer or tablet):
+
+1. Open the same address on the TV.
+2. Under **Is this the TV?**, enter the 4-letter code from the top of your host
+   screen and press **Connect**.
+
+You can connect several displays with one code. The code stays the same through
+refreshes and new games, so the TV keeps following. To disconnect every
+display, choose **Menu > New TV code**.
+
+**TV or projector plugged into the laptop** (as an extended display): click
+**Board window** on the host screen (or press **B**). Drag the popup to the TV,
+then click it once to enable sound and go fullscreen.
 
 **With one screen:** press **P** for presentation mode. The host window
 becomes the board while your keyboard shortcuts keep working. Press **P** or
@@ -167,18 +175,26 @@ gave that answer, so they should total 100 or less.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
-| `npm test` | Unit tests (game engine, undo history, storage, pack data) |
+| `npm test` | Unit tests (game engine, undo history, relay, storage, pack data) |
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Typecheck and production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
+| `npm start` | Production server: the build in `dist/` plus the relay (`PORT`, default 8080) |
 
 ## Deploying
 
-`npm run build` produces a fully static `dist/` folder with relative asset
-paths. Host it anywhere, for example GitHub Pages, Netlify, GitLab Pages or
-an S3 bucket. Serve it over `http(s)://`. Opening `dist/index.html` from the
-file system won't work, because the host and board windows sync through
-`BroadcastChannel` and `localStorage`.
+The Docker image runs `npm start` on port 80: one process that serves the app
+and relays between hosts and displays.
+
+- **Run a single replica.** Codes live in that process's memory, so a host and
+  a TV on different replicas wouldn't find each other. Restarts are safe: both
+  sides reconnect with the same code, and the game itself is saved in the
+  host's browser.
+- **Proxies must pass WebSocket upgrades** for `/relay`. Traefik does by
+  default; plain nginx needs the `Upgrade` and `Connection` headers set.
+
+`dist/` also works on static hosting such as GitHub Pages, but with no relay
+there, only the board window on the host's own computer can connect.
 
 ## How it's built
 
@@ -186,9 +202,10 @@ React 19 + TypeScript + Vite. The design, rules, state machine and sync
 protocol are documented in [PLAN.md](PLAN.md).
 
 ```
+server/        production server, relay, and the protocol shared with the browser
 src/
   game/        pure engine: types, reducer, selectors, createGame, demo states
-  sync/        host ↔ board sync (BroadcastChannel), undo history, React hooks
+  sync/        host ↔ board sync, session code, undo history, React hooks
   audio/       Web Audio synthesized sound cues
   data/        built-in packs, custom pack storage, saved game storage
   components/  board (audience display) and host (control panel) pieces
@@ -198,6 +215,7 @@ src/
 
 The host window owns the game state, which runs through a pure reducer. It
 saves to `localStorage` and broadcasts every change. Board windows are
-read-only mirrors. The transport is isolated in `src/sync/channel.ts`, so a
-WebSocket relay could replace it later (for a phone remote, say) without
-touching the UI.
+read-only mirrors, and they only receive what the audience may see: hidden
+answers and upcoming questions never leave the host. Messages travel through
+the WebSocket relay to other devices, and through `BroadcastChannel` to a board
+window in the same browser.

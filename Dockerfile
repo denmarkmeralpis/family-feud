@@ -5,8 +5,19 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY index.html tsconfig.json vite.config.ts ./
+COPY server/ ./server/
 COPY src/ ./src/
-RUN npm run build
+RUN npm run build && npm prune --omit=dev
 
-FROM nginx:stable-alpine
-COPY --from=build /app/dist/ /usr/share/nginx/html/
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=80
+
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules/ ./node_modules/
+COPY --from=build /app/server/ ./server/
+COPY --from=build /app/dist/ ./dist/
+
+USER node
+EXPOSE 80
+CMD ["node", "server/index.ts"]

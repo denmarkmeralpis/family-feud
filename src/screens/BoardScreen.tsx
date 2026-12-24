@@ -1,12 +1,16 @@
 // OWNER: board agent (PLAN.md §9).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { unlockAudio, useFxPlayer } from '../audio/sfx';
+import { isCode, normalizeCode } from '../../server/protocol';
+import { isAudioUnlocked, unlockAudio, useFxPlayer } from '../audio/sfx';
 import { Board } from '../components/board/Board';
+import { HeroLogo } from '../components/setup/HeroLogo';
+import { JoinForm } from '../components/setup/JoinForm';
 import { DEMO_KINDS, demoState, type DemoKind } from '../game/demo';
 import { isTimerRunning, timerRemaining } from '../game/selectors';
 import type { Cue, GameState, PlayerIndex } from '../game/types';
-import { useHashRoute } from '../hooks/useHashRoute';
-import { useBoardGame } from '../sync/useBoardGame';
+import { enterFullscreen, toggleFullscreen } from '../hooks/fullscreen';
+import { navigate, useHashRoute } from '../hooks/useHashRoute';
+import { useBoardGame, type BoardGame } from '../sync/useBoardGame';
 import './board-screen.css';
 
 const IDLE_MS = 2000;
@@ -20,32 +24,66 @@ export function BoardScreen() {
   const demo = params.get('demo');
   // Separate components so demo mode never opens the sync channel.
   if (isDemoKind(demo)) return <DemoBoard key={demo} kind={demo} />;
-  return <LiveBoard />;
+  const code = normalizeCode(params.get('code') ?? '');
+  if (!isCode(code)) return <JoinScreen />;
+  return <LiveBoard key={code} code={code} />;
 }
 
-function LiveBoard() {
-  const { state } = useBoardGame();
-  return <BoardShell state={state} gate />;
+function LiveBoard({ code }: { code: string }) {
+  const { state, link } = useBoardGame(code);
+  return (
+    <BoardShell state={state} gate={state !== null || link === 'live'}>
+      <LinkNotice code={code} state={state} link={link} />
+    </BoardShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Joining a host, and what to show while the connection is down
+// ---------------------------------------------------------------------------
+
+function JoinScreen() {
+  return (
+    <main className="board-join">
+      <HeroLogo width={280} />
+      <h1 className="board-join__title">Enter the host’s code</h1>
+      <JoinForm autoFocus large />
+      <p className="board-join__help">It’s at the top of the host screen. This device then shows the game board.</p>
+    </main>
+  );
+}
+
+/** Appears after a short delay (in CSS), so a host refresh doesn't flash a warning at the audience. */
+function LinkNotice({ code, state, link }: { code: string } & BoardGame) {
+  if (link === 'live') return null;
+  if (state) {
+    return (
+      <div className="board-link board-link--pill" role="status">
+        Reconnecting to the host…
+      </div>
+    );
+  }
+  return (
+    <div className="board-link board-link--full" role="status">
+      <div className="board-link__card">
+        <span className="board-link__code">{code}</span>
+        <strong>{link === 'no-host' ? 'No host is using this code' : 'Can’t reach the game server'}</strong>
+        <p>
+          {link === 'no-host'
+            ? 'Check the code on the host screen. If it’s right, leave this open and the game appears when the host is back.'
+            : 'Check this device’s network connection. It keeps trying on its own.'}
+        </p>
+        <button type="button" className="ui-btn ui-btn--lg" onClick={() => navigate('board')}>
+          Enter another code
+        </button>
+      </div>
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------------------
 // Shell: sound, start gate, fullscreen, idle cursor
 // ---------------------------------------------------------------------------
-
-function enterFullscreen(): void {
-  const el = document.documentElement;
-  if (document.fullscreenElement || typeof el.requestFullscreen !== 'function') return;
-  try {
-    el.requestFullscreen().catch(() => {});
-  } catch {
-    // Fullscreen is a nicety; some embeds and browsers refuse it.
-  }
-}
-
-function toggleFullscreen(): void {
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  else enterFullscreen();
-}
 
 function usePointerActive(ms: number): boolean {
   const [active, setActive] = useState(false);
@@ -72,11 +110,14 @@ interface BoardShellProps {
   /** Show the "Click to start" overlay that unlocks audio and enters fullscreen. */
   gate?: boolean;
   hint?: ReactNode;
+  children?: ReactNode;
 }
 
-function BoardShell({ state, gate = false, hint }: BoardShellProps) {
+function BoardShell({ state, gate = false, hint, children }: BoardShellProps) {
   useFxPlayer(state?.fx, !!state?.soundOn);
-  const [started, setStarted] = useState(!gate);
+  // Typing the code on this device already unlocked audio, so there's nothing left to click for.
+  const [started, setStarted] = useState(isAudioUnlocked);
+  const gated = gate && !started;
   const startedAt = useRef(0);
   const active = usePointerActive(IDLE_MS);
 
@@ -115,14 +156,15 @@ function BoardShell({ state, gate = false, hint }: BoardShellProps) {
 
   const onDoubleClick = () => {
     // The start click's own double-click must not immediately leave fullscreen.
-    if (!started || Date.now() - startedAt.current < 700) return;
+    if (gated || Date.now() - startedAt.current < 700) return;
     toggleFullscreen();
   };
 
   return (
     <div className={`board-screen ${active ? '' : 'board-screen--idle'}`} onDoubleClick={onDoubleClick}>
       <Board state={state} />
-      {!started && (
+      {children}
+      {gated && (
         <button type="button" className="board-screen__start" onClick={start} autoFocus>
           <span className="board-screen__start-card">
             <span className="board-screen__start-title">Click to start</span>

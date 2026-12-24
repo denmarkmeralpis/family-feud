@@ -20,17 +20,17 @@ import type { HostGame } from '../sync/useHostGame';
 
 export function HostScreen() {
   const game = useGame();
-  const { state, boardConnected } = game;
+  const { state, code, displays } = game;
 
-  useFxPlayer(state?.fx, !!state && state.soundOn && !boardConnected);
+  useFxPlayer(state?.fx, !!state && state.soundOn && displays === 0);
   useUnlockAudioOnGesture();
 
-  if (!state) return <NoGame />;
-  return <HostConsole game={game} state={state} />;
+  if (!state || !code) return <NoGame />;
+  return <HostConsole game={game} state={state} code={code} />;
 }
 
-function HostConsole({ game, state }: { game: HostGame; state: GameState }) {
-  const { dispatch, boardConnected } = game;
+function HostConsole({ game, state, code }: { game: HostGame; state: GameState; code: string }) {
+  const { dispatch, displays, relayOnline } = game;
   const [presenting, setPresenting] = useState(false);
   const [help, setHelp] = useState(false);
   const step = getNextStep(state);
@@ -45,7 +45,7 @@ function HostConsole({ game, state }: { game: HostGame; state: GameState }) {
     else timer(command.op);
   };
   const openBoard = () => {
-    window.open(routeUrl('board'), 'ff-board', 'popup,width=1280,height=720');
+    window.open(routeUrl('board', { code }), 'ff-board', 'popup,width=1280,height=720');
   };
 
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
@@ -136,12 +136,15 @@ function HostConsole({ game, state }: { game: HostGame; state: GameState }) {
     <div className="host">
       <TopBar
         state={state}
-        boardConnected={boardConnected}
+        code={code}
+        relayOnline={relayOnline}
+        displays={displays}
         canUndo={game.canUndo}
         onUndo={game.undo}
         onOpenBoard={openBoard}
         onPresent={() => setPresenting(true)}
         onToggleSound={() => dispatch({ type: 'TOGGLE_SOUND' })}
+        onNewCode={game.newCode}
         onEndGame={() => dispatch({ type: 'END_GAME' })}
         onHelp={() => setHelp(true)}
       />
@@ -153,7 +156,7 @@ function HostConsole({ game, state }: { game: HostGame; state: GameState }) {
           ) : fm ? (
             <FastMoneyPanel state={state} fm={fm} dispatch={dispatch} onTimer={timer} />
           ) : (
-            <GameSummary state={state} boardConnected={boardConnected} />
+            <GameSummary state={state} code={code} relayOnline={relayOnline} displays={displays} />
           )}
         </div>
         <aside className="host-side">

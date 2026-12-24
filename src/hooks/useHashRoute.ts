@@ -16,14 +16,18 @@ export function parseHash(hash: string): HashLocation {
   return { route, params: new URLSearchParams(query) };
 }
 
-export function navigate(route: Route): void {
-  window.location.hash = route === 'setup' ? '#/' : `#/${route}`;
+function routeHash(route: Route, params: Record<string, string> = {}): string {
+  const query = new URLSearchParams(params).toString();
+  return `#/${route === 'setup' ? '' : route}${query && `?${query}`}`;
+}
+
+export function navigate(route: Route, params?: Record<string, string>): void {
+  window.location.hash = routeHash(route, params);
 }
 
 /** Absolute URL of a route in this app, e.g. for window.open of the board. */
-export function routeUrl(route: Route): string {
-  const base = window.location.href.split('#')[0];
-  return route === 'setup' ? `${base}#/` : `${base}#/${route}`;
+export function routeUrl(route: Route, params?: Record<string, string>): string {
+  return window.location.href.split('#')[0] + routeHash(route, params);
 }
 
 export function useHashRoute(): HashLocation {

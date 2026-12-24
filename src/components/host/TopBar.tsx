@@ -7,12 +7,15 @@ import { roundLabel } from './nextStep';
 
 interface TopBarProps {
   state: GameState;
-  boardConnected: boolean;
+  code: string;
+  relayOnline: boolean;
+  displays: number;
   canUndo: boolean;
   onUndo(): void;
   onOpenBoard(): void;
   onPresent(): void;
   onToggleSound(): void;
+  onNewCode(): void;
   onEndGame(): void;
   onHelp(): void;
 }
@@ -29,7 +32,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 export const UNDO_KEY = isMac ? '⌘Z' : 'Ctrl+Z';
 
 export function TopBar(props: TopBarProps) {
-  const { state, boardConnected } = props;
+  const { state, code, relayOnline, displays } = props;
   const canEnd = state.screen === 'title' || state.screen === 'round';
 
   return (
@@ -37,12 +40,23 @@ export function TopBar(props: TopBarProps) {
       <div className="host-topbar-left">
         <HostLogo />
         <span className="host-round-label">{roundLabel(state)}</span>
-        {boardConnected ? (
+        <span
+          className={`host-code${relayOnline ? '' : ' is-offline'}`}
+          title={
+            relayOnline
+              ? 'Enter this code on the TV to show the board there'
+              : 'Can’t reach the game server, so other devices can’t connect. The board window on this computer still works.'
+          }
+        >
+          <span className="host-code__label">{relayOnline ? 'TV code' : 'TV code · offline'}</span>
+          <span className="host-code__value">{code}</span>
+        </span>
+        {displays > 0 ? (
           <span className="ui-badge ui-badge--green host-board-badge">
-            <span className="host-dot host-dot--on" /> Board connected
+            <span className="host-dot host-dot--on" /> {displays === 1 ? 'Board connected' : `${displays} boards connected`}
           </span>
         ) : (
-          <span className="ui-badge host-board-badge" title="Open the board window (B) and drag it to the TV">
+          <span className="ui-badge host-board-badge" title="Enter the code on the TV, or open the board window (B)">
             <span className="host-dot" /> {state.soundOn ? 'No board — sound plays here' : 'No board'}
           </span>
         )}
@@ -74,13 +88,20 @@ export function TopBar(props: TopBarProps) {
           <span className="host-hide-narrow">{state.soundOn ? 'Sound on' : 'Sound off'}</span>
           <kbd className="ui-kbd">M</kbd>
         </button>
-        <Menu canEnd={canEnd} onEndGame={props.onEndGame} onHelp={props.onHelp} />
+        <Menu canEnd={canEnd} onNewCode={props.onNewCode} onEndGame={props.onEndGame} onHelp={props.onHelp} />
       </div>
     </header>
   );
 }
 
-function Menu({ canEnd, onEndGame, onHelp }: { canEnd: boolean; onEndGame(): void; onHelp(): void }) {
+interface MenuProps {
+  canEnd: boolean;
+  onNewCode(): void;
+  onEndGame(): void;
+  onHelp(): void;
+}
+
+function Menu({ canEnd, onNewCode, onEndGame, onHelp }: MenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -124,6 +145,10 @@ function Menu({ canEnd, onEndGame, onHelp }: { canEnd: boolean; onEndGame(): voi
           <button type="button" role="menuitem" onClick={go(() => navigate('editor'))}>
             Question packs
           </button>
+          <ConfirmButton confirmLabel="Click again to change the code" onConfirm={go(onNewCode)}>
+            New TV code
+            <span className="host-menu-hint">Disconnects every display until it enters the new one</span>
+          </ConfirmButton>
           <button type="button" role="menuitem" onClick={go(onHelp)}>
             Keyboard shortcuts <kbd className="ui-kbd">?</kbd>
           </button>
