@@ -1,0 +1,203 @@
+# Family Feud for the Web
+
+Run a Family Feud night from your browser. One person hosts from a laptop and
+the audience watches a game-show board on a TV or projector. It's a static
+site: no server, no accounts.
+
+- Flipping answer tiles, the bank, strikes and steals, and double and triple
+  rounds
+- Fast Money with timers, answer matching and the 200-point goal
+- A host panel that always tells you the next step, with full keyboard
+  control and undo
+- Synthesized sound effects, so there are no audio files
+- Built-in packs: **Classic**, **Office & Work** and **Pinoy Edition**. You
+  can also build your own in the editor, with JSON import and export.
+- Refresh-proof: the game is saved in the browser as you play
+
+## Quick start
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+```
+
+## Setup Guide
+
+You need Node.js, a terminal and a browser.
+
+### 1. Install Node.js
+
+Use Node 24, or 22.12 or newer in the 22 line. Node 26 and up also works.
+Check what you have:
+
+```bash
+node -v
+```
+
+If the command isn't found or the version is too old, install Node from
+[nodejs.org](https://nodejs.org). On a Mac with Homebrew, `brew install node`
+also works. npm, the package manager, comes with Node.
+
+### 2. Install the packages and start the app
+
+In a terminal, from the project folder (the one with `package.json`):
+
+```bash
+npm install
+npm run dev
+```
+
+Open the `Local` address it prints, normally <http://localhost:5173>. You
+should see the setup screen with team names and question packs. Leave the
+terminal running while you use the app, and press **Ctrl+C** to stop it. Next
+time, you only need `npm run dev`.
+
+To edit the code, open the folder in VS Code or any other editor. The browser
+updates when you save a file.
+
+### 3. Check that it works
+
+1. Press **Start game** to reach the host screen.
+2. Press **B** to open the board window, then click the board once to turn on
+   sound.
+3. Go back to the host window and press **N** to move the game forward. The
+   board should follow.
+
+[Hosting a game](#hosting-a-game) covers the rest.
+
+### Opening it on a phone or tablet
+
+With the device on the same Wi-Fi as your computer:
+
+```bash
+npm run build
+npm run preview -- --host
+```
+
+Open the `Network` address it prints in the device's browser. Run
+`npm run build` again after changing code, because the preview doesn't reload
+by itself.
+
+- **Don't use `npm run dev -- --host` or a tunnel to the dev server.** The
+  Vite version in `package-lock.json` (8.3.5) has a
+  [critical flaw](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) that lets
+  others run code on your computer when the dev server is reachable from the
+  network. Plain `npm run dev` is only reachable from your own computer.
+- **A phone or tablet can't act as the board for your computer.** The host and
+  board windows sync only inside one browser on one computer. Another device
+  runs its own separate game.
+
+### If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| `npm` isn't found | Install Node (step 1), then open a new terminal window. |
+| `Could not read package.json` | You're in the wrong folder. `cd` into the one with `package.json`. |
+| An "unsupported engine" warning or a syntax error on start | Your Node version is too old. Check `node -v` against step 1. |
+| The page won't load at port 5173 | The port was busy, so Vite picked another one. Use the address in the terminal. |
+| Saved game or custom packs are missing | They're stored per browser and per address, port included. Go back to the browser and address you used before. |
+| The board window doesn't open | Allow pop-ups for the page, then press **B** again. |
+| The board doesn't follow the host | Open both in the same browser and at the same address. |
+
+## Hosting a game
+
+**With two screens** (laptop and TV or projector, set as an extended display):
+
+1. Open the app, name the teams, pick a length and a question pack, then press **Start game**.
+2. On the host screen, click **Open board window** (or press **B**). Drag the
+   popup to the TV, then click it once to enable sound and go fullscreen.
+3. Run the game from the laptop. The board mirrors every action instantly.
+
+**With one screen:** press **P** for presentation mode. The host window
+becomes the board while your keyboard shortcuts keep working. Press **P** or
+**Esc** to come back.
+
+| Key | Action |
+|---|---|
+| 1–8 | Reveal answer |
+| X | Strike |
+| Q | Show or hide the question |
+| ← / → | Team 1 or Team 2 plays |
+| N | Next step (start, next round, finish, Fast Money) |
+| ⌘Z / Ctrl+Z / U | Undo |
+| P | Presentation mode |
+| B | Open board window |
+| M | Sound on or off |
+| Space | Fast Money timer start/pause |
+| ? | Help |
+
+### Rules in brief
+
+In each round, the **face-off** decides who plays. The playing team guesses
+until the board is cleared or they get **3 strikes**. Then the other team may
+**steal** with one guess. The winning team banks the round's points times
+the multiplier (single, single, double, triple in a Classic game). The team
+ahead at the end plays **Fast Money**: two players, five questions, 20 and 25
+seconds, and 200 points to win.
+
+## Question packs
+
+Open **Edit question packs** from the home screen. Built-in packs are
+read-only, but you can duplicate one to edit it. Custom packs are saved in
+this browser. Use **Export** to share a pack and **Import** to load one. The
+format:
+
+```json
+{
+  "name": "My Pack",
+  "description": "Questions for the team outing",
+  "questions": [
+    {
+      "prompt": "Name something people bring to a picnic",
+      "answers": [
+        { "text": "Sandwiches", "points": 32 },
+        { "text": "Blanket", "points": 24 },
+        { "text": "Drinks", "points": 18 }
+      ]
+    }
+  ]
+}
+```
+
+Each question needs 3–8 answers. Points are how many of 100 surveyed people
+gave that answer, so they should total 100 or less.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm test` | Unit tests (game engine, undo history, storage, pack data) |
+| `npm run typecheck` | TypeScript check |
+| `npm run build` | Typecheck and production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+## Deploying
+
+`npm run build` produces a fully static `dist/` folder with relative asset
+paths. Host it anywhere, for example GitHub Pages, Netlify, GitLab Pages or
+an S3 bucket. Serve it over `http(s)://`. Opening `dist/index.html` from the
+file system won't work, because the host and board windows sync through
+`BroadcastChannel` and `localStorage`.
+
+## How it's built
+
+React 19 + TypeScript + Vite. The design, rules, state machine and sync
+protocol are documented in [PLAN.md](PLAN.md).
+
+```
+src/
+  game/        pure engine: types, reducer, selectors, createGame, demo states
+  sync/        host ↔ board sync (BroadcastChannel), undo history, React hooks
+  audio/       Web Audio synthesized sound cues
+  data/        built-in packs, custom pack storage, saved game storage
+  components/  board (audience display) and host (control panel) pieces
+  screens/     Setup, Host, Board, Editor
+  styles/      design tokens and shared UI primitives
+```
+
+The host window owns the game state, which runs through a pure reducer. It
+saves to `localStorage` and broadcasts every change. Board windows are
+read-only mirrors. The transport is isolated in `src/sync/channel.ts`, so a
+WebSocket relay could replace it later (for a phone remote, say) without
+touching the UI.

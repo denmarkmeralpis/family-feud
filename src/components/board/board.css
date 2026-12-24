@@ -1,0 +1,373 @@
+/* Board package: stage, backdrop, shared primitives (logo, marquee, X, fit text).
+   Everything below .board-stage is laid out in fixed 1920×1080 stage pixels. */
+
+.board-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ff-navy-950);
+}
+
+.board-stage {
+  --board-gold: linear-gradient(
+    180deg,
+    var(--ff-gold-300) 0%,
+    var(--ff-gold-400) 24%,
+    var(--ff-gold-500) 48%,
+    var(--ff-gold-600) 54%,
+    var(--ff-gold-500) 78%,
+    var(--ff-gold-300) 100%
+  );
+  --board-gold-text: linear-gradient(
+    180deg,
+    var(--ff-white) 0%,
+    var(--ff-gold-300) 22%,
+    var(--ff-gold-400) 48%,
+    var(--ff-gold-600) 54%,
+    var(--ff-gold-400) 100%
+  );
+  --board-3d-text:
+    0 2px 0 var(--ff-blue-300),
+    1px 4px 0 var(--ff-blue-500),
+    2px 6px 0 var(--ff-blue-600),
+    3px 8px 0 var(--ff-blue-600),
+    4px 10px 0 var(--ff-blue-700),
+    5px 12px 0 var(--ff-blue-700),
+    6px 14px 0 var(--ff-navy-800),
+    7px 16px 0 var(--ff-navy-800),
+    10px 24px 26px rgba(0, 0, 0, 0.65);
+  --board-glow-gold: color-mix(in srgb, var(--ff-gold-400) 70%, transparent);
+  --board-glow-red: color-mix(in srgb, var(--ff-red-500) 80%, transparent);
+
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  background: radial-gradient(
+    ellipse 72% 64% at 50% 42%,
+    var(--ff-blue-600) 0%,
+    var(--ff-blue-700) 30%,
+    var(--ff-navy-800) 58%,
+    var(--ff-navy-900) 80%,
+    var(--ff-navy-950) 100%
+  );
+  color: var(--ff-white);
+  font-family: var(--ff-font-board);
+  font-size: 32px;
+  line-height: 1.1;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board-stage__rays {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 2400px;
+  height: 2400px;
+  margin: -1200px 0 0 -1200px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--ff-blue-300) 16%, transparent) 0deg 5deg,
+    transparent 5deg 15deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 27%, transparent 60%);
+  animation: board-spin 160s linear infinite;
+  pointer-events: none;
+}
+
+.board-stage__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 34% at 50% -4%, color-mix(in srgb, var(--ff-blue-300) 34%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 22% at 50% 104%, color-mix(in srgb, var(--ff-blue-400) 22%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.board-stage__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 78% 78% at 50% 48%, transparent 52%, rgba(0, 0, 0, 0.62) 100%);
+  pointer-events: none;
+}
+
+.board-scene {
+  position: absolute;
+  inset: 0;
+  animation: board-scene-in 650ms var(--ff-ease-out) both;
+}
+
+@keyframes board-scene-in {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes board-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------- Fit text */
+
+.board-fit {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.board-fit__text {
+  flex: none;
+  white-space: nowrap;
+}
+.board-fit--multi .board-fit__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+.board-fit--start {
+  justify-content: flex-start;
+  text-align: left;
+}
+.board-fit--center {
+  justify-content: center;
+  text-align: center;
+}
+.board-fit--end {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+/* -------------------------------------------------------------------- Logo */
+
+.board-logo {
+  position: relative;
+  flex: none;
+}
+
+.board-logo__base {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 900px;
+  height: 520px;
+  transform-origin: 0 0;
+}
+
+.board-logo__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    var(--ff-gold-300),
+    var(--ff-gold-600) 12%,
+    var(--ff-gold-400) 26%,
+    var(--ff-gold-300) 38%,
+    var(--ff-gold-500) 52%,
+    var(--ff-gold-600) 64%,
+    var(--ff-gold-300) 78%,
+    var(--ff-gold-500) 90%,
+    var(--ff-gold-300)
+  );
+  box-shadow:
+    0 0 0 6px var(--ff-navy-950),
+    0 0 0 11px var(--ff-gold-600),
+    0 30px 70px rgba(0, 0, 0, 0.65),
+    0 0 140px color-mix(in srgb, var(--ff-gold-400) 32%, transparent),
+    inset 0 6px 0 color-mix(in srgb, var(--ff-white) 60%, transparent),
+    inset 0 -8px 0 var(--ff-gold-600);
+}
+
+.board-logo__bulb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--ff-white) 0 22%, var(--ff-gold-300) 45%, var(--ff-orange-500) 100%);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--ff-gold-600) 80%, var(--ff-navy-950)),
+    0 0 12px var(--ff-gold-300),
+    0 0 26px var(--ff-orange-500);
+  animation: board-bulb 1.4s linear infinite;
+}
+.board-logo__bulb--b {
+  animation-delay: -0.7s;
+}
+
+@keyframes board-bulb {
+  0%,
+  49.9% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.32;
+  }
+}
+
+.board-logo__face {
+  position: absolute;
+  inset: 46px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 30%,
+    var(--ff-blue-400) 0%,
+    var(--ff-blue-600) 34%,
+    var(--ff-blue-700) 64%,
+    var(--ff-navy-800) 100%
+  );
+  box-shadow:
+    0 0 0 7px var(--ff-navy-900),
+    inset 0 14px 36px rgba(0, 0, 0, 0.5),
+    inset 0 -24px 50px color-mix(in srgb, var(--ff-blue-300) 22%, transparent);
+}
+
+.board-logo__shine {
+  position: absolute;
+  top: 3%;
+  left: 14%;
+  width: 72%;
+  height: 38%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ff-white) 26%, transparent), transparent);
+}
+
+.board-logo__words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -14px;
+  font-family: var(--ff-font-display);
+  line-height: 0.86;
+  color: var(--ff-white);
+  text-shadow: var(--board-3d-text);
+  transform: perspective(900px) rotateX(10deg);
+}
+.board-logo__family {
+  font-size: 118px;
+  letter-spacing: 0.06em;
+}
+.board-logo__feud {
+  font-size: 236px;
+  letter-spacing: 0.02em;
+}
+
+/* ----------------------------------------------------------------- Marquee */
+
+.board-marquee {
+  position: relative;
+  padding: 40px;
+  border-radius: 30px;
+  background: var(--board-gold);
+  box-shadow:
+    0 0 0 5px var(--ff-navy-950),
+    0 0 0 9px var(--ff-gold-600),
+    0 34px 70px rgba(0, 0, 0, 0.65),
+    0 0 110px color-mix(in srgb, var(--ff-gold-400) 22%, transparent),
+    inset 0 4px 0 color-mix(in srgb, var(--ff-white) 55%, transparent),
+    inset 0 -5px 0 var(--ff-gold-600);
+}
+
+/* Two interleaved bulb grids, masked to the gold band, blinking out of phase. */
+.board-marquee__bulbs {
+  --bulb: radial-gradient(
+    circle,
+    var(--ff-white) 0 3px,
+    var(--ff-gold-300) 5px,
+    color-mix(in srgb, var(--ff-orange-500) 70%, transparent) 8px,
+    transparent 11px
+  );
+  position: absolute;
+  inset: 0;
+  padding: 40px;
+  border-radius: inherit;
+  background-size: 80px 80px;
+  background-repeat: repeat;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: board-bulb 1.2s linear infinite;
+}
+.board-marquee__bulbs--a {
+  background-image: var(--bulb), var(--bulb);
+  background-position:
+    -20px -20px,
+    20px 20px;
+}
+.board-marquee__bulbs--b {
+  background-image: var(--bulb), var(--bulb);
+  background-position:
+    20px -20px,
+    -20px 20px;
+  animation-delay: -0.6s;
+}
+
+.board-marquee__inner {
+  position: relative;
+  height: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--ff-navy-950), var(--ff-navy-900));
+  box-shadow:
+    0 0 0 4px var(--ff-gold-600),
+    0 0 0 7px var(--ff-navy-950),
+    inset 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------------------------------------------------------------------- X */
+
+.board-x {
+  display: block;
+  overflow: visible;
+}
+.board-x__rim {
+  fill: var(--ff-white);
+  stroke: var(--ff-white);
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+.board-x__fill {
+  stroke: var(--ff-red-600);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.board-x__stop-top {
+  stop-color: color-mix(in srgb, var(--ff-red-500) 72%, var(--ff-white));
+}
+.board-x__stop-mid {
+  stop-color: var(--ff-red-500);
+}
+.board-x__stop-bottom {
+  stop-color: var(--ff-red-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-stage__rays,
+  .board-scene,
+  .board-logo__bulb,
+  .board-marquee__bulbs {
+    animation: none;
+  }
+}

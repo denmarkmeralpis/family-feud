@@ -1,0 +1,100 @@
+/* Board window chrome: lives outside the scaled stage, so it sizes with the viewport. */
+
+.board-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ff-navy-950);
+}
+
+.board-screen--idle {
+  cursor: none;
+}
+
+.board-screen__start {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--ff-navy-950) 45%, transparent),
+    color-mix(in srgb, var(--ff-navy-950) 85%, transparent)
+  );
+  color: var(--ff-white);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.board-screen__start:focus-visible {
+  outline: none;
+}
+
+.board-screen__start-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.4vmin, 18px);
+  padding: clamp(16px, 4vmin, 56px) clamp(24px, 8vmin, 110px);
+  border: clamp(3px, 0.6vmin, 8px) solid transparent;
+  border-radius: clamp(12px, 3vmin, 36px);
+  background:
+    linear-gradient(180deg, var(--ff-blue-500), var(--ff-blue-700) 60%, var(--ff-navy-800)) padding-box,
+    linear-gradient(180deg, var(--ff-gold-300), var(--ff-gold-500) 50%, var(--ff-gold-600)) border-box;
+  box-shadow:
+    0 0 0 clamp(2px, 0.5vmin, 6px) var(--ff-navy-950),
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    0 0 80px color-mix(in srgb, var(--ff-gold-400) 30%, transparent);
+  transition: transform 200ms var(--ff-ease-spring);
+}
+.board-screen__start:hover .board-screen__start-card,
+.board-screen__start:focus-visible .board-screen__start-card {
+  transform: scale(1.04);
+}
+
+.board-screen__start-title {
+  font-family: var(--ff-font-display);
+  font-size: clamp(28px, 9vmin, 120px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow:
+    0 0.05em 0 var(--ff-blue-700),
+    0 0.1em 0 var(--ff-navy-900),
+    0 0.16em 0.3em rgba(0, 0, 0, 0.6);
+}
+
+.board-screen__start-sub {
+  font-family: var(--ff-font-board);
+  font-weight: 500;
+  font-size: clamp(13px, 2.6vmin, 34px);
+  letter-spacing: 0.06em;
+  color: var(--ff-text-muted);
+}
+
+.board-screen__hint {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 5;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ff-border);
+  background: color-mix(in srgb, var(--ff-navy-950) 85%, transparent);
+  color: var(--ff-text-muted);
+  font: 500 13px/1.4 var(--ff-font-ui);
+  opacity: 0;
+  transition: opacity 300ms;
+  pointer-events: none;
+}
+.board-screen__hint strong {
+  margin-right: 6px;
+  color: var(--ff-gold-300);
+}
+.board-screen__hint--on {
+  opacity: 1;
+}

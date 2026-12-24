@@ -1,0 +1,207 @@
+import { definePack, q } from './define';
+
+export const officePack = definePack(
+  'office',
+  'Office & Work',
+  'Meetings, email, coffee and payday: survey says it is a workday',
+  [
+    // Meetings
+    q(
+      'Name something people do during a boring meeting',
+      ['Doodle', 26],
+      ['Check Phone', 22],
+      ['Daydream', 15],
+      ['Check Email', 12],
+      ['Nod Off', 9],
+      ['Take Notes', 6],
+      ['Eat Snacks', 4],
+    ),
+    q(
+      'Name something that makes a meeting run long',
+      ['Too Many Questions', 24],
+      ['Off-Topic Talk', 20],
+      ['Late Start', 15],
+      ['Tech Problems', 13],
+      ['No Agenda', 10],
+      ['Too Many People', 8],
+    ),
+
+    // Email
+    q(
+      'Name a phrase you often see in work emails',
+      ["Hope You're Well", 30],
+      ['Per My Last Email', 20],
+      ['Thanks in Advance', 16],
+      ['See Attached', 12],
+      ['Just Following Up', 9],
+      ['Let Me Know', 6],
+    ),
+
+    // Remote work
+    q(
+      "Name something people do when working from home that they couldn't do at the office",
+      ['Wear Pajamas', 32],
+      ['Nap', 18],
+      ['Do Laundry', 12],
+      ['Pet the Dog', 10],
+      ['Watch TV', 9],
+      ['Cook Lunch', 7],
+      ['Work From Bed', 5],
+    ),
+    q(
+      'Name something that goes wrong on a video call',
+      ['Frozen Screen', 27],
+      ['Mic on Mute', 24],
+      ['Bad Connection', 17],
+      ['Echo', 8],
+      ['Camera Not Working', 7],
+      ['Dog Barking', 6],
+      ['Kid Walks In', 4],
+      ['Awkward Silence', 3],
+    ),
+
+    // Coffee
+    q(
+      'Name something people drink at work to stay awake',
+      ['Coffee', 58],
+      ['Tea', 16],
+      ['Energy Drink', 10],
+      ['Soda', 7],
+      ['Water', 5],
+    ),
+    q(
+      'Name something coworkers do while waiting at the coffee machine',
+      ['Chat', 42],
+      ['Gossip', 22],
+      ['Wait in Line', 16],
+      ['Check Phone', 10],
+    ),
+
+    // Office supplies
+    q(
+      "Name something you'd find on an office desk",
+      ['Computer', 30],
+      ['Stapler', 14],
+      ['Pens', 13],
+      ['Coffee Mug', 11],
+      ['Phone', 9],
+      ['Family Photo', 7],
+      ['Sticky Notes', 6],
+      ['Plant', 4],
+    ),
+    q(
+      'Name an office supply people borrow and never return',
+      ['Pen', 48],
+      ['Stapler', 17],
+      ['Scissors', 10],
+      ['Tape', 8],
+      ['Charger', 6],
+      ['Highlighter', 4],
+    ),
+    q(
+      'Name something that always seems to run out at the office',
+      ['Coffee', 34],
+      ['Printer Paper', 20],
+      ['Printer Ink', 14],
+      ['Pens', 10],
+      ['Snacks', 8],
+      ['Sticky Notes', 6],
+      ['Cups', 4],
+    ),
+    q(
+      "Name a reason the office printer won't work",
+      ['Paper Jam', 46],
+      ['Out of Ink', 24],
+      ['Out of Paper', 16],
+      ['Offline', 8],
+    ),
+    q(
+      'Name something people hang on their office or cubicle wall',
+      ['Family Photos', 30],
+      ['Calendar', 22],
+      ['Posters', 12],
+      ['Diplomas', 10],
+      ["Kids' Drawings", 9],
+      ['Inspiring Quotes', 6],
+    ),
+
+    // Excuses and the workday
+    q(
+      'Name a common excuse for being late to work',
+      ['Traffic', 45],
+      ['Overslept', 18],
+      ['Car Trouble', 11],
+      ['Dropped Off Kids', 8],
+      ['Bus Was Late', 7],
+      ['Bad Weather', 5],
+    ),
+    q(
+      'Name a reason you might stay late at work',
+      ['Deadline', 38],
+      ['Meeting', 16],
+      ['Catch Up on Email', 12],
+      ['Avoid Traffic', 10],
+      ['Overtime Pay', 8],
+      ['Help a Coworker', 6],
+    ),
+    q(
+      'Name a place people eat lunch at work',
+      ['At Their Desk', 40],
+      ['Break Room', 25],
+      ['Cafeteria', 15],
+      ['Outside', 8],
+      ['In Their Car', 6],
+    ),
+    q(
+      'Name something people do on a Friday afternoon at work',
+      ['Watch the Clock', 26],
+      ['Leave Early', 22],
+      ['Plan the Weekend', 15],
+      ['Take It Easy', 12],
+      ['Wrap Up Work', 9],
+      ['Tidy Up Desk', 8],
+    ),
+    q(
+      'Name something people do on their last day before a vacation',
+      ['Set Out of Office', 30],
+      ['Finish Projects', 22],
+      ['Clean Their Desk', 12],
+      ['Leave Early', 11],
+      ['Hand Off Work', 9],
+      ['Say Goodbye', 6],
+    ),
+
+    // Team building
+    q(
+      'Name a team-building activity',
+      ['Escape Room', 26],
+      ['Team Lunch', 20],
+      ['Trust Fall', 14],
+      ['Bowling', 10],
+      ['Karaoke', 9],
+      ['Scavenger Hunt', 8],
+      ['Volunteering', 5],
+    ),
+    q(
+      'Name a dish people bring to an office potluck',
+      ['Cookies', 22],
+      ['Chips and Dip', 18],
+      ['Cake', 15],
+      ['Casserole', 12],
+      ['Pasta', 10],
+      ['Fruit Tray', 8],
+      ['Brownies', 6],
+    ),
+
+    // Payday
+    q(
+      'Name something people do on payday',
+      ['Go Shopping', 30],
+      ['Pay Bills', 25],
+      ['Eat Out', 18],
+      ['Save Money', 9],
+      ['Check Bank Account', 7],
+      ['Celebrate', 4],
+    ),
+  ],
+);

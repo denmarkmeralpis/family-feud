@@ -1,0 +1,157 @@
+/* Shared control-room primitives for host, setup and editor screens.
+   Board visuals live in the board package and do not use these. */
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--ff-border-strong);
+  border-radius: var(--ff-radius-sm);
+  background: var(--ff-surface-3);
+  color: var(--ff-text);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: background 120ms, border-color 120ms, transform 80ms;
+}
+.ui-btn:hover:not(:disabled) {
+  background: #213285;
+  border-color: var(--ff-blue-300);
+}
+.ui-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ui-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ui-btn--primary {
+  background: linear-gradient(180deg, var(--ff-gold-400), var(--ff-gold-600));
+  border-color: var(--ff-gold-300);
+  color: var(--ff-navy-950);
+}
+.ui-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--ff-gold-300), var(--ff-gold-500));
+  border-color: var(--ff-white);
+}
+.ui-btn--danger {
+  background: linear-gradient(180deg, var(--ff-red-500), var(--ff-red-600));
+  border-color: #ff6b6f;
+  color: var(--ff-white);
+}
+.ui-btn--danger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f2484c, var(--ff-red-500));
+  border-color: var(--ff-white);
+}
+.ui-btn--success {
+  background: linear-gradient(180deg, var(--ff-green-500), var(--ff-green-600));
+  border-color: #6ee7a0;
+  color: var(--ff-navy-950);
+}
+.ui-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ff-text-muted);
+}
+.ui-btn--ghost:hover:not(:disabled) {
+  background: var(--ff-surface-2);
+  border-color: var(--ff-border);
+  color: var(--ff-text);
+}
+.ui-btn--sm {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.ui-btn--lg {
+  min-height: 52px;
+  padding: 12px 24px;
+  font-size: 18px;
+}
+
+.ui-card {
+  background: var(--ff-surface-1);
+  border: 1px solid var(--ff-border);
+  border-radius: var(--ff-radius);
+  padding: 16px;
+}
+
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ui-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ff-text-muted);
+}
+.ui-input,
+.ui-select,
+.ui-textarea {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--ff-border-strong);
+  border-radius: var(--ff-radius-sm);
+  background: var(--ff-navy-900);
+  color: var(--ff-text);
+}
+.ui-input:focus,
+.ui-select:focus,
+.ui-textarea:focus {
+  outline: none;
+  border-color: var(--ff-gold-400);
+  box-shadow: 0 0 0 3px rgba(255, 201, 51, 0.2);
+}
+.ui-input--invalid {
+  border-color: var(--ff-red-500);
+}
+
+.ui-kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--ff-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--ff-surface-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  text-align: center;
+  color: var(--ff-text);
+}
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ff-surface-3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ui-badge--gold {
+  background: rgba(255, 201, 51, 0.16);
+  color: var(--ff-gold-300);
+}
+.ui-badge--red {
+  background: rgba(229, 38, 43, 0.2);
+  color: #ff9a9d;
+}
+.ui-badge--green {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.ui-muted {
+  color: var(--ff-text-muted);
+}

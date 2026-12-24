@@ -1,0 +1,216 @@
+// OWNER: host agent (PLAN.md §9).
+import { useEffect, useEffectEvent, useState } from 'react';
+import { isAudioUnlocked, unlockAudio, useFxPlayer } from '../audio/sfx';
+import { Board } from '../components/board/Board';
+import { FastMoneyPanel } from '../components/host/FastMoneyPanel';
+import { GameSummary } from '../components/host/GameSummary';
+import { NextStepCallout } from '../components/host/NextStepCallout';
+import { getNextStep, type StepCommand } from '../components/host/nextStep';
+import { RoundPanel } from '../components/host/RoundPanel';
+import { HelpOverlay, ShortcutsLegend } from '../components/host/Shortcuts';
+import { TeamCard } from '../components/host/TeamCard';
+import { HostLogo, TopBar } from '../components/host/TopBar';
+import { useTimeUp } from '../components/host/useFastMoneyClock';
+import '../components/host/host.css';
+import { isTimerRunning } from '../game/selectors';
+import type { GameState } from '../game/types';
+import { navigate, routeUrl } from '../hooks/useHashRoute';
+import { useGame } from '../sync/GameContext';
+import type { HostGame } from '../sync/useHostGame';
+
+export function HostScreen() {
+  const game = useGame();
+  const { state, boardConnected } = game;
+
+  useFxPlayer(state?.fx, !!state && state.soundOn && !boardConnected);
+  useUnlockAudioOnGesture();
+
+  if (!state) return <NoGame />;
+  return <HostConsole game={game} state={state} />;
+}
+
+function HostConsole({ game, state }: { game: HostGame; state: GameState }) {
+  const { dispatch, boardConnected } = game;
+  const [presenting, setPresenting] = useState(false);
+  const [help, setHelp] = useState(false);
+  const step = getNextStep(state);
+  const fm = state.screen === 'fastMoney' ? state.fastMoney : null;
+
+  useTimeUp(fm?.timer, dispatch);
+
+  const timer = (op: 'start' | 'pause' | 'reset') => dispatch({ type: 'FM_TIMER', op, now: Date.now() });
+  const run = (command: StepCommand) => {
+    if (command.kind === 'dispatch') dispatch(command.action);
+    else if (command.kind === 'navigate') navigate(command.route);
+    else timer(command.op);
+  };
+  const openBoard = () => {
+    window.open(routeUrl('board'), 'ff-board', 'popup,width=1280,height=720');
+  };
+
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    const target = e.target instanceof HTMLElement ? e.target : null;
+    const typing = !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
+    if (e.key === 'Escape') {
+      if (help) setHelp(false);
+      else if (presenting) setPresenting(false);
+      else if (typing) target.blur();
+      return;
+    }
+    if (typing) return;
+    if (e.metaKey || e.ctrlKey) {
+      if (e.key.toLowerCase() === 'z' && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        game.undo();
+      }
+      return;
+    }
+    if (e.altKey || e.repeat) return;
+    if (e.key === '?') {
+      e.preventDefault();
+      setHelp((h) => !h);
+      return;
+    }
+    if (help) return;
+
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const digit = /^[1-9]$/.test(key) ? Number(key) - 1 : -1;
+    let handled = true;
+
+    if (digit >= 0) {
+      if (state.screen === 'round' && state.round && digit < state.round.question.answers.length) {
+        dispatch({ type: 'REVEAL', index: digit });
+      } else if (fm && digit < fm.questions.length) {
+        dispatch({ type: 'FM_REVEAL', player: fm.player, q: digit });
+      } else handled = false;
+    } else {
+      switch (key) {
+        case 'n':
+          if (step.primary) run(step.primary.command);
+          break;
+        case 'x':
+          dispatch({ type: 'STRIKE' });
+          break;
+        case 'q':
+          dispatch({ type: 'TOGGLE_QUESTION' });
+          break;
+        case 'ArrowLeft':
+        case 'ArrowRight':
+          if (step.arrows) dispatch(step.arrows[key === 'ArrowLeft' ? 0 : 1]);
+          break;
+        case 'u':
+          game.undo();
+          break;
+        case 'p':
+          setPresenting((p) => !p);
+          break;
+        case 'b':
+          openBoard();
+          break;
+        case 'm':
+          dispatch({ type: 'TOGGLE_SOUND' });
+          break;
+        case 'd':
+          if (fm) dispatch({ type: 'FM_DUPLICATE' });
+          break;
+        case ' ':
+          // Also stops Space from clicking whichever button still has focus.
+          if (fm && (!fm.finished || isTimerRunning(fm.timer))) timer(isTimerRunning(fm.timer) ? 'pause' : 'start');
+          else handled = false;
+          break;
+        default:
+          handled = false;
+      }
+    }
+    if (handled) e.preventDefault();
+  });
+
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => onKeyDown(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
+
+  return (
+    <div className="host">
+      <TopBar
+        state={state}
+        boardConnected={boardConnected}
+        canUndo={game.canUndo}
+        onUndo={game.undo}
+        onOpenBoard={openBoard}
+        onPresent={() => setPresenting(true)}
+        onToggleSound={() => dispatch({ type: 'TOGGLE_SOUND' })}
+        onEndGame={() => dispatch({ type: 'END_GAME' })}
+        onHelp={() => setHelp(true)}
+      />
+      <main className="host-main">
+        <div className="host-primary">
+          <NextStepCallout step={step} onRun={(b) => run(b.command)} />
+          {state.screen === 'round' && state.round ? (
+            <RoundPanel state={state} round={state.round} dispatch={dispatch} />
+          ) : fm ? (
+            <FastMoneyPanel state={state} fm={fm} dispatch={dispatch} onTimer={timer} />
+          ) : (
+            <GameSummary state={state} boardConnected={boardConnected} />
+          )}
+        </div>
+        <aside className="host-side">
+          <section className="host-preview-card" aria-label="Board preview">
+            <div className="host-preview-head">
+              <span className="ui-label">Board preview</span>
+              <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setPresenting(true)}>
+                Present <kbd className="ui-kbd">P</kbd>
+              </button>
+            </div>
+            <div className="host-preview">{!presenting && <Board state={state} />}</div>
+          </section>
+          <TeamCard state={state} team={0} dispatch={dispatch} />
+          <TeamCard state={state} team={1} dispatch={dispatch} />
+          <ShortcutsLegend fastMoney={!!fm} onHelp={() => setHelp(true)} />
+        </aside>
+      </main>
+      {presenting && (
+        <div className="host-present">
+          <Board state={state} />
+          <button type="button" className="host-present-hint" onClick={() => setPresenting(false)}>
+            <kbd className="ui-kbd">P</kbd> to exit
+          </button>
+        </div>
+      )}
+      {help && <HelpOverlay onClose={() => setHelp(false)} />}
+    </div>
+  );
+}
+
+function NoGame() {
+  return (
+    <div className="host-empty">
+      <div className="ui-card host-empty-card">
+        <HostLogo />
+        <h1>No game in progress</h1>
+        <p className="ui-muted">Set up teams and pick a question pack to start hosting.</p>
+        <a className="ui-btn ui-btn--primary ui-btn--lg" href="#/">
+          Set up a game
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/** Browsers only allow audio after a gesture, so resume it on the first click or key. */
+function useUnlockAudioOnGesture(): void {
+  useEffect(() => {
+    const events = ['pointerdown', 'keydown'] as const;
+    const unlock = () => {
+      if (isAudioUnlocked()) {
+        events.forEach((type) => window.removeEventListener(type, unlock, true));
+        return;
+      }
+      void unlockAudio();
+    };
+    events.forEach((type) => window.addEventListener(type, unlock, true));
+    return () => events.forEach((type) => window.removeEventListener(type, unlock, true));
+  }, []);
+}

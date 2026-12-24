@@ -1,0 +1,232 @@
+/* One-shot and celebratory effects: strike overlay, confetti, Fast Money result. */
+
+.board-strikes {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.board-strikes__flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 50%,
+    color-mix(in srgb, var(--ff-red-500) 38%, transparent),
+    rgba(0, 0, 0, 0.45) 75%
+  );
+  animation: board-strike-flash 1.3s ease-out both;
+}
+
+.board-strikes__row {
+  position: relative;
+  display: flex;
+  gap: 50px;
+}
+
+.board-strikes__x {
+  width: 380px;
+  height: 380px;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 50px var(--board-glow-red));
+  animation: board-x-pop 1.3s both;
+}
+.board-strikes__x:nth-child(2) {
+  animation-delay: 50ms;
+}
+.board-strikes__x:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+@keyframes board-x-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.15) rotate(-14deg);
+    animation-timing-function: var(--ff-ease-spring);
+  }
+  24% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes board-strike-flash {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------- Confetti */
+
+.board-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.board-confetti__piece {
+  position: absolute;
+  top: -70px;
+  left: var(--x);
+  animation: board-confetti-fall var(--dur) linear var(--delay) infinite;
+}
+
+.board-confetti__bit {
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 2px;
+  transform: rotate(var(--tilt));
+  animation: board-confetti-flutter calc(var(--dur) / 3) ease-in-out var(--delay) infinite alternate;
+}
+.board-confetti__bit--dot {
+  border-radius: 50%;
+}
+.board-confetti__bit--c0 {
+  background: var(--ff-gold-400);
+}
+.board-confetti__bit--c1 {
+  background: var(--ff-red-500);
+}
+.board-confetti__bit--c2 {
+  background: var(--ff-blue-300);
+}
+.board-confetti__bit--c3 {
+  background: var(--ff-white);
+}
+.board-confetti__bit--c4 {
+  background: var(--ff-green-500);
+}
+.board-confetti__bit--c5 {
+  background: var(--ff-orange-500);
+}
+
+@keyframes board-confetti-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), 1180px, 0);
+  }
+}
+
+@keyframes board-confetti-flutter {
+  from {
+    transform: rotate(var(--tilt)) rotateX(0deg);
+  }
+  to {
+    transform: rotate(calc(var(--tilt) + 220deg)) rotateX(540deg);
+  }
+}
+
+/* ------------------------------------------------- Fast Money result banner */
+
+.board-result {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* Pops in over the board, then docks between GOAL and TOTAL so late reveals stay visible. */
+.board-result__ribbon {
+  padding: 18px 100px 26px;
+  border: 10px solid transparent;
+  border-radius: 40px;
+  font-family: var(--ff-font-display);
+  font-size: 200px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  animation: board-result-in 3.4s var(--ff-ease-out) both;
+}
+
+.board-result--win .board-result__ribbon {
+  background:
+    linear-gradient(180deg, var(--ff-red-500), var(--ff-red-600)) padding-box,
+    var(--board-gold) border-box;
+  text-shadow:
+    0 6px 0 color-mix(in srgb, var(--ff-red-600) 45%, var(--ff-navy-950)),
+    0 14px 26px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 0 6px var(--ff-navy-950),
+    0 30px 60px rgba(0, 0, 0, 0.6),
+    0 0 120px var(--board-glow-gold);
+}
+
+.board-result--close .board-result__ribbon {
+  background:
+    linear-gradient(180deg, var(--ff-blue-500), var(--ff-blue-700)) padding-box,
+    linear-gradient(180deg, var(--ff-white), var(--ff-blue-300)) border-box;
+  text-shadow:
+    0 6px 0 var(--ff-navy-900),
+    0 14px 26px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 0 6px var(--ff-navy-950),
+    0 30px 60px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes board-result-in {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(-4deg) scale(0.2);
+    animation-timing-function: var(--ff-ease-spring);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) rotate(-4deg) scale(1);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(0) rotate(-4deg) scale(1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(424px) rotate(-3deg) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-strikes__x,
+  .board-strikes__flash {
+    animation: none;
+  }
+  .board-confetti__piece {
+    animation: none;
+    transform: translateY(var(--y));
+  }
+  .board-confetti__piece:not(:nth-child(3n)) {
+    display: none;
+  }
+  .board-confetti__bit {
+    animation: none;
+  }
+  .board-result__ribbon {
+    animation: none;
+    transform: translateY(424px) rotate(-3deg) scale(0.4);
+  }
+}
