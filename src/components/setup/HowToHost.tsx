@@ -32,9 +32,10 @@ export function HowToHost({ defaultOpen }: { defaultOpen: boolean }) {
             </li>
           </ol>
           <p className="ui-muted setup-howto__after">You can connect more than one display with the same code.</p>
+          <p className="ui-muted">Made a mistake? Everything can be undone, and a refresh never loses the game.</p>
         </section>
 
-        <section className="setup-howto__block">
+        <section className="setup-howto__block ui-hide-touch">
           <h3>TV plugged into this laptop</h3>
           <ol>
             <li>
@@ -45,7 +46,7 @@ export function HowToHost({ defaultOpen }: { defaultOpen: boolean }) {
           </ol>
         </section>
 
-        <section className="setup-howto__block">
+        <section className="setup-howto__block ui-hide-touch">
           <h3>One screen</h3>
           <p>
             Press <kbd className="ui-kbd">P</kbd> on the host screen for presentation mode. The board fills the window
@@ -54,10 +55,9 @@ export function HowToHost({ defaultOpen }: { defaultOpen: boolean }) {
           <p>
             Press <kbd className="ui-kbd">P</kbd> or <kbd className="ui-kbd">Esc</kbd> to get your controls back.
           </p>
-          <p className="ui-muted">Made a mistake? Everything can be undone, and a refresh never loses the game.</p>
         </section>
 
-        <section className="setup-howto__block">
+        <section className="setup-howto__block ui-hide-touch">
           <h3>Keyboard shortcuts</h3>
           <dl className="setup-howto__keys">
             {SHORTCUTS.map(([keys, action]) => (

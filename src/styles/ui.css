@@ -155,3 +155,21 @@
 .ui-muted {
   color: var(--ff-text-muted);
 }
+
+/* Touch devices have no keyboard to hint at, and need bigger targets. */
+@media (pointer: coarse) {
+  /* Must win over any display a screen sets on the same element. */
+  .ui-hide-touch,
+  .ui-kbd {
+    display: none !important;
+  }
+  .ui-btn--sm {
+    min-height: 40px;
+  }
+  /* iOS zooms the page into any focused field with smaller text. */
+  .ui-input,
+  .ui-select,
+  .ui-textarea {
+    font-size: max(16px, 1em);
+  }
+}

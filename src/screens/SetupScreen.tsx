@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { unlockAudio } from '../audio/sfx';
 import { HeroLogo } from '../components/setup/HeroLogo';
 import { HowToHost } from '../components/setup/HowToHost';
+import { InstallApp } from '../components/setup/InstallApp';
 import { JoinForm } from '../components/setup/JoinForm';
 import { ResumeCard } from '../components/setup/ResumeCard';
 import {
@@ -388,6 +389,7 @@ export function SetupScreen() {
               <a className="ui-btn setup-links__btn" href={editPacksLink(pack?.builtIn ? undefined : pack?.id)}>
                 Edit question packs
               </a>
+              <InstallApp />
             </nav>
           </aside>
         </div>

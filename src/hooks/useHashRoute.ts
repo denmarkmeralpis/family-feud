@@ -25,6 +25,11 @@ export function navigate(route: Route, params?: Record<string, string>): void {
   window.location.hash = routeHash(route, params);
 }
 
+/** Like navigate, but Back skips the page being left. */
+export function redirect(route: Route): void {
+  window.location.replace(routeHash(route));
+}
+
 /** Absolute URL of a route in this app, e.g. for window.open of the board. */
 export function routeUrl(route: Route, params?: Record<string, string>): string {
   return window.location.href.split('#')[0] + routeHash(route, params);

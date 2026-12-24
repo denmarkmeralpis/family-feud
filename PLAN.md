@@ -205,6 +205,8 @@ as a Vite plugin in dev and preview.
 - Boards get `relay-host` with `online` on join and whenever the host comes or
   goes. Everyone gets a `relay-beat` every 10 s. Clients reconnect after 25 s
   of silence, and the relay drops clients that stop answering pings.
+- Phones freeze hidden pages, so when a page becomes visible again it
+  reconnects at once if the connection is down or has been quiet for 15 s.
 
 **Persistence** (`src/data/gameStorage.ts`): `localStorage['ff.game.v1']`
 holds the latest state. It's written by the host after every change and read
@@ -393,8 +395,25 @@ still work at 1024 px.
   `window.open(routeUrl('board', { code }), 'ff-board', 'popup,width=1280,height=720')`.
 - **Audio.** `useFxPlayer(state.fx, state.soundOn && displays === 0)`, and
   `unlockAudio()` on the first pointerdown or keydown.
-- **No game.** If `state` is null on `#/host`, show "No game in progress" with
-  a link to setup.
+- **No game.** If `state` is null on `#/host`, redirect to setup.
+- **Scroll.** A new round or screen scrolls to the top, where the next step and
+  the question are.
+- **Screen lock.** `useWakeLock()` keeps the screen on for the host and for
+  displays. Browsers only allow it over https.
+
+**Phones (900 px and narrower).** One column: next step, question, answers, team
+cards, then the preview.
+
+- Strike, the strike count and the bank sit in a dock fixed to the bottom.
+- In Fast Money the clock, player switch and Duplicate stay at the top instead.
+- Touch devices (`pointer: coarse`) hide shortcut hints with `.ui-hide-touch`
+  and get targets of at least 36 px. Copy must make sense without a keyboard.
+
+**Installed app** (`public/manifest.webmanifest`, `public/sw.js`,
+`src/pwa.ts`). It opens on `#/host`, so a phone that closed it mid-game returns
+to the game. The service worker always loads pages from the network first, and
+uses its saved copy only when the server can't be reached. It isn't registered
+in dev.
 
 **Keyboard shortcuts.** These are ignored while typing in an input, textarea
 or select, except Esc.

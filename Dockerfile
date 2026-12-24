@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY index.html tsconfig.json vite.config.ts ./
+COPY public/ ./public/
 COPY server/ ./server/
 COPY src/ ./src/
 RUN npm run build && npm prune --omit=dev

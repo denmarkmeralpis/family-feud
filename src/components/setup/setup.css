@@ -571,6 +571,7 @@ fieldset.setup-section {
 .setup-links {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
 .setup-links__btn {
   width: 100%;
@@ -746,6 +747,12 @@ fieldset.setup-section {
   color: var(--ff-text-muted);
 }
 
+.setup-links__note {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 14px;
+}
+
 /* ---------------------------------------------------------------- responsive */
 
 @media (max-width: 900px) {
@@ -770,6 +777,13 @@ fieldset.setup-section {
   .setup-content {
     padding: 0 16px;
     gap: 16px;
+  }
+  /* A phone is nearly always the host, so its form comes before joining as a TV. */
+  .setup-tv {
+    order: 1;
+  }
+  .setup-howto {
+    order: 2;
   }
   .setup-section {
     padding: 14px;

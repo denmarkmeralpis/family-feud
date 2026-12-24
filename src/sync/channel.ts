@@ -135,16 +135,37 @@ function openRelay(
   onLink: (link: RelayLink) => void,
 ): Channel {
   let socket: WebSocket | null = null;
-  let closed = false;
   let retryMs = RETRY_MIN_MS;
   let retry = 0;
   let watchdog = 0;
+  let heardAt = 0;
 
-  const close = () => {
-    closed = true;
+  /** Forgets the current socket right away. Its own close event can take long on a dead network. */
+  const drop = () => {
     window.clearTimeout(retry);
     window.clearTimeout(watchdog);
-    socket?.close();
+    const old = socket;
+    socket = null;
+    old?.close();
+  };
+
+  const close = () => {
+    document.removeEventListener('visibilitychange', wake);
+    window.removeEventListener('online', wake);
+    drop();
+  };
+
+  const lost = () => {
+    drop();
+    onLink('connecting');
+    retry = window.setTimeout(connect, retryMs);
+    retryMs = Math.min(retryMs * 2, RETRY_MAX_MS);
+  };
+
+  /** Phones freeze hidden pages, timers included, so check the connection as soon as the user is back. */
+  const wake = () => {
+    if (document.visibilityState !== 'visible') return;
+    if (socket === null || Date.now() - heardAt > BEAT_MS * 1.5) connect();
   };
 
   const onRelay = (message: RelayMessage) => {
@@ -163,6 +184,7 @@ function openRelay(
   };
 
   const connect = () => {
+    drop();
     let ws: WebSocket;
     try {
       ws = new WebSocket(relayUrl());
@@ -171,13 +193,14 @@ function openRelay(
     }
     socket = ws;
     const heard = () => {
+      heardAt = Date.now();
       window.clearTimeout(watchdog);
-      watchdog = window.setTimeout(() => ws.close(), SILENCE_MS);
+      watchdog = window.setTimeout(lost, SILENCE_MS);
     };
     heard();
     ws.onopen = () => ws.send(JSON.stringify(join));
     ws.onmessage = (event: MessageEvent) => {
-      if (closed) return;
+      if (socket !== ws) return;
       heard();
       retryMs = RETRY_MIN_MS;
       const message = parse(event.data);
@@ -185,13 +208,11 @@ function openRelay(
       else if (typeof message === 'object' && message !== null) onRelay(message as RelayMessage);
     };
     ws.onclose = () => {
-      window.clearTimeout(watchdog);
-      if (closed) return;
-      onLink('connecting');
-      retry = window.setTimeout(connect, retryMs);
-      retryMs = Math.min(retryMs * 2, RETRY_MAX_MS);
+      if (socket === ws) lost();
     };
   };
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('online', wake);
   // Deferred so StrictMode's mount-unmount-mount doesn't open a connection just to abort it.
   retry = window.setTimeout(connect, 0);
 

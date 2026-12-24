@@ -197,6 +197,18 @@
   font-weight: 600;
   text-align: left;
 }
+/* On touch screens the top bar has no room for the sound button. */
+.host-menu-list .host-menu-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .host-menu-list .host-menu-touch {
+    display: flex;
+  }
+  .host-menu-list button {
+    min-height: 44px;
+  }
+}
 .host-menu-list button:hover {
   background: var(--ff-surface-3);
 }
@@ -1242,32 +1254,6 @@
   font-size: 13px;
 }
 
-.host-empty {
-  display: grid;
-  place-items: center;
-  min-height: 100%;
-  padding: 24px;
-}
-.ui-card.host-empty-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  max-width: 420px;
-  padding: 36px 40px;
-  text-align: center;
-}
-.host-empty-card h1 {
-  margin: 8px 0 0;
-  font-size: 24px;
-}
-.host-empty-card p {
-  margin: 0 0 10px;
-}
-.host-empty-card a {
-  text-decoration: none;
-}
-
 /* ---------------------------------------------------------------- Narrower laptops */
 
 @media (max-width: 1279px) {
@@ -1322,5 +1308,275 @@
   }
   .host-help-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+.host-answer-eye {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Phones and small tablets */
+
+@media (max-width: 900px) {
+  .host-main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+  .host-main:has(.host-strike-card) {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+  .host-preview-card {
+    order: 1;
+  }
+  .host-legend {
+    order: 2;
+  }
+
+  /* Two short lines on the left: the round, then the code and boards. */
+  .host-topbar {
+    min-height: 0;
+    padding: 7px 12px;
+  }
+  .host-topbar .host-logo {
+    display: none;
+  }
+  .host-topbar-left {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .host-round-label {
+    flex-basis: 100%;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .host-code {
+    gap: 6px;
+    padding: 2px 3px 2px 8px;
+  }
+  .host-code__value {
+    padding: 0 2px 0 7px;
+    font-size: 15px;
+  }
+  .ui-badge.host-board-badge {
+    padding: 3px 8px;
+    gap: 5px;
+  }
+
+  .host-step {
+    gap: 10px;
+    min-height: 0;
+    padding: 11px 14px 12px 20px;
+  }
+  .host-step-text {
+    font-size: 16px;
+  }
+  .host-step-btn {
+    flex: 1 1 40%;
+    white-space: normal;
+  }
+
+  .ui-card.host-question {
+    padding: 11px 14px;
+  }
+  .host-question-meta .ui-label {
+    display: none;
+  }
+  .host-question-badge {
+    flex-shrink: 0;
+  }
+  .host-question-prompt {
+    margin: 4px 0 10px;
+    font-size: 19px;
+  }
+
+  .host-round {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-card.host-answers {
+    padding: 6px;
+  }
+  .host-answer-list {
+    gap: 5px;
+  }
+  /* The whole row is the button, so the label shrinks to an icon and leaves room for the answer. */
+  .host-answer {
+    grid-template-columns: 30px minmax(0, 1fr) auto 38px;
+    min-height: 48px;
+  }
+  .host-answer-text {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .host-answer-action {
+    gap: 0;
+    padding: 7px 0;
+    font-size: 0;
+  }
+  .host-answer-eye {
+    display: grid;
+  }
+
+  /* Strike, count and bank stay under the thumb while the page scrolls. */
+  .ui-card.host-strike-card {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 15;
+    display: grid;
+    grid-template: 'bank pips strike' auto 'bank hint strike' auto / auto minmax(0, 1fr) minmax(128px, 38%);
+    align-items: center;
+    gap: 4px 12px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    padding-inline: max(12px, (100vw - 640px) / 2);
+    border-width: 1px 0 0;
+    border-radius: 0;
+    background: var(--ff-surface-1);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .host-strike {
+    grid-area: strike;
+    align-self: stretch;
+    flex-direction: row;
+    gap: 8px;
+    min-height: 68px;
+  }
+  .host-strike-x {
+    width: 34px;
+    height: 34px;
+  }
+  .host-pips {
+    grid-area: pips;
+    gap: 6px;
+  }
+  .host-pip {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .host-strike-hint {
+    grid-area: hint;
+    min-height: 0;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  .host-bank {
+    grid-area: bank;
+    min-width: 58px;
+    padding: 0;
+    border: 0;
+  }
+  .host-bank-value {
+    font-size: 36px;
+  }
+  /* The callout and team cards already say who is stealing or won. */
+  .host-bank-mult,
+  .host-bank .ui-badge {
+    display: none;
+  }
+
+  .host-adjust-input.ui-input {
+    width: 64px;
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .ui-card.host-summary {
+    padding: 14px 16px;
+  }
+  .host-help-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Fast Money: the clock and Duplicate stay in view while filling in rows. */
+  .host:has(.host-fm) .host-topbar {
+    position: static;
+  }
+  .ui-card.host-fm {
+    overflow: clip;
+  }
+  .host-fm-head {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .host-fm-totals {
+    order: 1;
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .host-fm-totals > div {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 2px;
+  }
+  .host-fm-totals dt {
+    letter-spacing: 0;
+  }
+  .host-fm-head > .host-fm-finish {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .host-fm-controls {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--ff-surface-2);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+  .host-clock {
+    order: -1;
+    flex: 1 1 100%;
+  }
+  .host-clock .ui-btn:not(.ui-btn--ghost) {
+    flex: 1;
+  }
+  .host-seg-btn {
+    min-height: 36px;
+    padding: 7px 14px;
+  }
+  .host-fm-tools {
+    flex: 1;
+    gap: 6px;
+    margin: 0;
+  }
+  .host-fm-tools .ui-btn {
+    flex: 1;
+    gap: 5px;
+    padding: 4px 6px;
+  }
+  .host-fm-rows {
+    padding: 4px;
+  }
+  .host-fm-row {
+    padding: 12px 8px;
+  }
+  .host-fm-entry {
+    grid-column: 1 / -1;
+  }
+  .host-fm-inputs {
+    grid-template-columns: minmax(0, 1fr) 58px 112px;
+  }
+  .host-fm-inputs .ui-input,
+  .host-fm-reveal.ui-btn {
+    min-height: 44px;
+  }
+  .host-fm-reveal.ui-btn {
+    padding: 4px 6px;
+  }
+  .host-chips {
+    gap: 6px;
+  }
+  .host-chip {
+    min-height: 38px;
+    padding: 4px 12px;
+    font-size: 14.5px;
+  }
+}
+
+/* A phone held sideways is too short for two bars. */
+@media (max-width: 900px) and (max-height: 480px) {
+  .host-topbar {
+    position: static;
   }
 }

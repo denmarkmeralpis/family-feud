@@ -9,12 +9,13 @@ import { getNextStep, type StepCommand } from '../components/host/nextStep';
 import { RoundPanel } from '../components/host/RoundPanel';
 import { HelpOverlay, ShortcutsLegend } from '../components/host/Shortcuts';
 import { TeamCard } from '../components/host/TeamCard';
-import { HostLogo, TopBar } from '../components/host/TopBar';
+import { TopBar } from '../components/host/TopBar';
 import { useTimeUp } from '../components/host/useFastMoneyClock';
 import '../components/host/host.css';
 import { isTimerRunning } from '../game/selectors';
 import type { GameState } from '../game/types';
-import { navigate, routeUrl } from '../hooks/useHashRoute';
+import { navigate, redirect, routeUrl } from '../hooks/useHashRoute';
+import { useWakeLock } from '../hooks/useWakeLock';
 import { useGame } from '../sync/GameContext';
 import type { HostGame } from '../sync/useHostGame';
 
@@ -25,7 +26,13 @@ export function HostScreen() {
   useFxPlayer(state?.fx, !!state && state.soundOn && displays === 0);
   useUnlockAudioOnGesture();
 
-  if (!state || !code) return <NoGame />;
+  // The installed app always opens here, with or without a game.
+  const ready = !!state && !!code;
+  useEffect(() => {
+    if (!ready) redirect('setup');
+  }, [ready]);
+
+  if (!state || !code) return null;
   return <HostConsole game={game} state={state} code={code} />;
 }
 
@@ -36,7 +43,13 @@ function HostConsole({ game, state, code }: { game: HostGame; state: GameState; 
   const step = getNextStep(state);
   const fm = state.screen === 'fastMoney' ? state.fastMoney : null;
 
+  // A new round or screen starts with the next step and the question, which are at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [state.screen, state.round?.number]);
+
   useTimeUp(fm?.timer, dispatch);
+  useWakeLock();
 
   const timer = (op: 'start' | 'pause' | 'reset') => dispatch({ type: 'FM_TIMER', op, now: Date.now() });
   const run = (command: StepCommand) => {
@@ -178,26 +191,11 @@ function HostConsole({ game, state, code }: { game: HostGame; state: GameState; 
         <div className="host-present">
           <Board state={state} />
           <button type="button" className="host-present-hint" onClick={() => setPresenting(false)}>
-            <kbd className="ui-kbd">P</kbd> to exit
+            Exit <kbd className="ui-kbd">P</kbd>
           </button>
         </div>
       )}
       {help && <HelpOverlay onClose={() => setHelp(false)} />}
-    </div>
-  );
-}
-
-function NoGame() {
-  return (
-    <div className="host-empty">
-      <div className="ui-card host-empty-card">
-        <HostLogo />
-        <h1>No game in progress</h1>
-        <p className="ui-muted">Set up teams and pick a question pack to start hosting.</p>
-        <a className="ui-btn ui-btn--primary ui-btn--lg" href="#/">
-          Set up a game
-        </a>
-      </div>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { isTimerRunning, timerRemaining } from '../game/selectors';
 import type { Cue, GameState, PlayerIndex } from '../game/types';
 import { enterFullscreen, toggleFullscreen } from '../hooks/fullscreen';
 import { navigate, useHashRoute } from '../hooks/useHashRoute';
+import { useWakeLock } from '../hooks/useWakeLock';
 import { useBoardGame, type BoardGame } from '../sync/useBoardGame';
 import './board-screen.css';
 
@@ -31,6 +32,7 @@ export function BoardScreen() {
 
 function LiveBoard({ code }: { code: string }) {
   const { state, link } = useBoardGame(code);
+  useWakeLock();
   return (
     <BoardShell state={state} gate={state !== null || link === 'live'}>
       <LinkNotice code={code} state={state} link={link} />

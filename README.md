@@ -12,6 +12,7 @@ separate device: it follows your game with a 4-letter code. No accounts.
 - Synthesized sound effects, so there are no audio files
 - Built-in packs: **Classic**, **Office & Work** and **Pinoy Edition**. You
   can also build your own in the editor, with JSON import and export.
+- Host from a laptop or a phone, and install it as an app
 - Refresh-proof: the game is saved in the browser as you play
 
 ## Quick start
@@ -95,6 +96,7 @@ serves your source files and isn't built to face a network. Point tunnels at
 | The board window doesn't open | Allow pop-ups for the page, then press **B** again. |
 | The TV says "No host is using this code" | Compare it with the code at the top of the host screen. Both devices must use the same server. |
 | The host screen says "TV code · offline" | The page can't reach the relay. Check that the server is running and that any proxy in front of it allows WebSockets. |
+| My phone doesn't offer to install the app | On Android, use an `https://` address. On iPhone, use Share > **Add to Home Screen**. |
 | The TV can't open the page | Use the computer's network address, not `localhost`, and check that a firewall isn't blocking the port. |
 
 ## Hosting a game
@@ -119,6 +121,27 @@ then click it once to enable sound and go fullscreen.
 **With one screen:** press **P** for presentation mode. The host window
 becomes the board while your keyboard shortcuts keep working. Press **P** or
 **Esc** to come back.
+
+### Hosting from your phone
+
+Open the app on your phone and host as usual. The answers, **Strike** and the
+bank are laid out for one thumb, and the TV connects with your code.
+
+To install it as an app:
+
+- **iPhone or iPad:** tap Share, then **Add to Home Screen**.
+- **Android:** open the app at an `https://` address and tap **Install app** on
+  the setup screen. Android browsers don't install apps from plain `http://`.
+
+Install first, then start the game from the app. On iPhone, the installed app
+and Safari keep separate saved games and codes.
+
+Over `https://`, the app also keeps your screen awake while you host and opens
+without a connection. Over plain `http://`, such as a `192.168…` address, set
+your phone's auto-lock to a longer time first. If the phone does lock, the TV
+keeps showing the board and follows again once you unlock it.
+
+### Keyboard shortcuts
 
 | Key | Action |
 |---|---|
@@ -202,6 +225,7 @@ React 19 + TypeScript + Vite. The design, rules, state machine and sync
 protocol are documented in [PLAN.md](PLAN.md).
 
 ```
+public/        app icons, manifest and service worker
 server/        production server, relay, and the protocol shared with the browser
 src/
   game/        pure engine: types, reducer, selectors, createGame, demo states

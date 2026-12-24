@@ -30,15 +30,15 @@ function TitleSummary({ state, code, relayOnline, displays }: GameSummaryProps) 
         <li className={displays > 0 ? 'is-done' : ''}>
           <b>Connect the TV.</b> <TvSteps code={code} relayOnline={relayOnline} />
         </li>
-        <li>
+        <li className="ui-hide-touch">
           <b>TV plugged into this computer?</b> Press <kbd className="ui-kbd">B</kbd> instead and drag the board window to
           it. Click it once there to turn on sound and go full screen.
         </li>
-        <li>
+        <li className="ui-hide-touch">
           <b>Only one screen?</b> Press <kbd className="ui-kbd">P</kbd> for presentation mode. Shortcuts keep working.
         </li>
         <li>
-          <b>Check the team names</b> on the right. Click a name to edit it.
+          <b>Check the team names</b> on the score cards. Select a name to edit it.
         </li>
       </ol>
       <dl className="host-facts">
@@ -84,7 +84,7 @@ function TvSteps({ code, relayOnline }: { code: string; relayOnline: boolean }) 
         </>
       ) : (
         <>
-          In the TV’s browser, open this computer’s network address (<b className="host-address">localhost</b> only works
+          In the TV’s browser, open this device’s network address (<b className="host-address">localhost</b> only works
           here)
         </>
       )}{' '}
