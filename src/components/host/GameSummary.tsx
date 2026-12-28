@@ -1,31 +1,44 @@
 import { fmTotals, fmWon, leader, multiplierLabel, plannedRounds, teamName } from '../../game/selectors';
 import type { GameState } from '../../game/types';
 
-/** Main-area content for the title and game-over screens. */
-export function GameSummary({ state, boardConnected }: { state: GameState; boardConnected: boolean }) {
-  return state.screen === 'title' ? (
-    <TitleSummary state={state} boardConnected={boardConnected} />
-  ) : (
-    <FinalSummary state={state} />
-  );
+interface GameSummaryProps {
+  state: GameState;
+  code: string;
+  relayOnline: boolean;
+  displays: number;
 }
 
-function TitleSummary({ state, boardConnected }: { state: GameState; boardConnected: boolean }) {
+/** Main-area content for the title and game-over screens. */
+export function GameSummary(props: GameSummaryProps) {
+  return props.state.screen === 'title' ? <TitleSummary {...props} /> : <FinalSummary state={props.state} />;
+}
+
+/** Where a TV finds this app, or null when this page's address only works on this computer. */
+function sharedAddress(): string | null {
+  const { hostname, host, pathname } = window.location;
+  if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]') return null;
+  return host + pathname.replace(/\/(index\.html)?$/, '');
+}
+
+function TitleSummary({ state, code, relayOnline, displays }: GameSummaryProps) {
   const { config } = state;
   const planned = plannedRounds(config);
   return (
     <section className="ui-card host-summary">
       <h2 className="host-summary-title">Before you start</h2>
       <ol className="host-checklist">
-        <li className={boardConnected ? 'is-done' : ''}>
-          <b>Open the board window</b> with <kbd className="ui-kbd">B</kbd> and drag it to the TV. Click it once there to
-          turn on sound and go full screen.
+        <li className={displays > 0 ? 'is-done' : ''}>
+          <b>Connect the TV.</b> <TvSteps code={code} relayOnline={relayOnline} />
         </li>
-        <li>
+        <li className="ui-hide-touch">
+          <b>TV plugged into this computer?</b> Press <kbd className="ui-kbd">B</kbd> instead and drag the board window to
+          it. Click it once there to turn on sound and go full screen.
+        </li>
+        <li className="ui-hide-touch">
           <b>Only one screen?</b> Press <kbd className="ui-kbd">P</kbd> for presentation mode. Shortcuts keep working.
         </li>
         <li>
-          <b>Check the team names</b> on the right. Click a name to edit it.
+          <b>Check the team names</b> on the score cards. Select a name to edit it.
         </li>
       </ol>
       <dl className="host-facts">
@@ -55,6 +68,28 @@ function TitleSummary({ state, boardConnected }: { state: GameState; boardConnec
         </div>
       </dl>
     </section>
+  );
+}
+
+function TvSteps({ code, relayOnline }: { code: string; relayOnline: boolean }) {
+  if (!relayOnline) {
+    return <>Can’t reach the game server right now, so only the board window on this computer works.</>;
+  }
+  const address = sharedAddress();
+  return (
+    <>
+      {address ? (
+        <>
+          In the TV’s browser, open <b className="host-address">{address}</b>
+        </>
+      ) : (
+        <>
+          In the TV’s browser, open this device’s network address (<b className="host-address">localhost</b> only works
+          here)
+        </>
+      )}{' '}
+      and enter <b className="host-code-inline">{code}</b>
+    </>
   );
 }
 

@@ -1,0 +1,16 @@
+{
+  "name": "Family Feud",
+  "short_name": "Family Feud",
+  "description": "Host a Family Feud night from your phone or laptop.",
+  "id": "family-feud",
+  "start_url": "./#/host",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#030720",
+  "theme_color": "#050b2e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

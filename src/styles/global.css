@@ -18,6 +18,8 @@ body {
   font-size: 15px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+  /* Clears the notch when an installed phone app is held sideways. */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 button,
@@ -30,6 +32,8 @@ textarea {
 
 button {
   cursor: pointer;
+  /* Quick repeated taps are taps, not a zoom gesture. */
+  touch-action: manipulation;
 }
 
 :focus-visible {

@@ -90,12 +90,16 @@ function AnswerList({ round, dispatch }: Omit<PanelProps, 'state'>) {
                 <span className="host-answer-action">
                   {revealed ? (
                     <>
-                      <CheckIcon size={16} /> Shown
+                      <CheckIcon size={16} />
+                      Shown
                     </>
-                  ) : done ? (
-                    'Show'
                   ) : (
-                    'Reveal'
+                    <>
+                      <span className="host-answer-eye">
+                        <EyeIcon />
+                      </span>
+                      {done ? 'Show' : 'Reveal'}
+                    </>
                   )}
                 </span>
               </button>

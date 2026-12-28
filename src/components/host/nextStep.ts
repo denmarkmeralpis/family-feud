@@ -33,6 +33,8 @@ export interface NextStep {
   tone: StepTone;
   text: string;
   sub?: string;
+  /** Keyboard help, left out on touch devices. */
+  keys?: string;
   /** What N triggers; always rendered first and highlighted. */
   primary: StepButton | null;
   /** Other buttons in the callout. */
@@ -242,7 +244,6 @@ function fastMoneyStep(state: GameState): NextStep {
     return {
       ...base,
       text: `Player ${p + 1} is answering. Type each answer as you hear it.`,
-      sub: 'Space pauses the clock.',
       buttons: [{ id: 'fm-pause', label: 'Pause clock', command: { kind: 'timer', op: 'pause' }, kbd: 'Space' }],
     };
   }
@@ -250,18 +251,18 @@ function fastMoneyStep(state: GameState): NextStep {
     return {
       ...base,
       text: `Match Player ${p + 1}'s answers to the survey, then reveal each row: answer first, then points.`,
-      sub: 'Keys 1–5 reveal rows. Enter in an answer box accepts the highlighted match.',
+      keys: 'Keys 1–5 reveal rows. Enter in an answer box accepts the highlighted match.',
       buttons: [],
     };
   }
   if (!allShown) {
     const clock: StepButton = { id: 'fm-start', label: `Start ${secs}s clock`, command: { kind: 'timer', op: 'start' }, kbd: 'Space', primary: true };
     return p === 0
-      ? { ...base, text: `Player 1 is up. Press Space to start the ${secs}-second clock, then read the five questions.`, buttons: [clock] }
+      ? { ...base, text: `Player 1 is up. Start the ${secs}-second clock, then read the five questions.`, buttons: [clock] }
       : {
           ...base,
-          text: `Player 2 is up. Player 1's answers are hidden on the board. Press Space to start the ${secs}-second clock.`,
-          sub: 'Press Duplicate (D) if they repeat an answer from Player 1.',
+          text: `Player 2 is up. Player 1's answers are hidden on the board. Start the ${secs}-second clock.`,
+          sub: 'Press Duplicate if they repeat an answer from Player 1.',
           buttons: [clock],
         };
   }

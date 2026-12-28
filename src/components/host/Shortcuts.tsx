@@ -95,7 +95,7 @@ export function ShortcutsLegend({ fastMoney, onHelp }: { fastMoney: boolean; onH
     });
   };
   return (
-    <section className="ui-card host-legend">
+    <section className="ui-card host-legend ui-hide-touch">
       <button type="button" className="host-legend-toggle" aria-expanded={open} onClick={toggle}>
         <KeyboardIcon />
         <span>Keyboard shortcuts</span>
